@@ -1,234 +1,332 @@
-/**
- * DRUKMA AI backend (Cloudflare Worker).
- *
- * Endpoints:
- *   GET /      - service banner
- *   GET /health - health probe
- *   GET /ws     - WebSocket proxy to the Gemini Live API (browser <-> Gemini)
- *
- * The Gemini API key never leaves the Worker. It is read from the
- * GEMINI_API_KEY secret and is added to the upstream URL on the server side.
- */
-
 const GEMINI_LIVE_ENDPOINT =
   "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
-// Documented Live model IDs (Gemini Developer API): "gemini-3.8-live",
-// "gemini-live-2.5-flash-native-audio". "gemini-4-live" is not a published
-// Live model ID, so the model stays configurable through the
-// GEMINI_LIVE_MODEL variable and this documented ID is the fallback.
-const DEFAULT_LIVE_MODEL = "gemini-3.8-live";
+const LIVE_MODEL = "gemini-4-live";
 
-const MAX_CLIENT_FRAME_BYTES = 1024 * 1024; // 1 MiB per client frame
+const MAX_CLIENT_FRAME_BYTES = 1024 * 1024;
+const MAX_QUEUED_FRAMES = 8;
+const MAX_QUEUED_BYTES = 2 * 1024 * 1024;
+const SETUP_TIMEOUT_MS = 15_000;
+const MAX_SESSION_MS = 9 * 60 * 1000;
 
-function jsonResponse(body, status) {
-  return Response.json(body, { status });
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
 }
 
-/**
- * The first browser frame must be the Gemini "setup" message. The model is
- * forced here, so a browser can never pick a model or smuggle in credentials.
- * Returns the serialized frame, or null when the frame is not a valid setup.
- */
-function prepareSetupFrame(raw, model) {
-  if (typeof raw !== "string") return null;
+function getAllowedOrigins(env) {
+  return (env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
+function isAllowedOrigin(request, env) {
+  const origin = request.headers.get("Origin");
+  const allowed = getAllowedOrigins(env);
+
+  return Boolean(origin && allowed.includes(origin));
+}
+
+function getTextFrameSize(value) {
+  return new TextEncoder().encode(value).byteLength;
+}
+
+function prepareSetupFrame(raw) {
+  if (typeof raw !== "string") {
+    throw new Error("The setup message must be JSON text.");
+  }
+
+  if (getTextFrameSize(raw) > MAX_CLIENT_FRAME_BYTES) {
+    throw new Error("The setup message is too large.");
+  }
 
   let message;
+
   try {
     message = JSON.parse(raw);
   } catch {
-    return null;
+    throw new Error("Invalid JSON setup message.");
   }
 
-  if (message === null || typeof message !== "object" || Array.isArray(message)) {
-    return null;
+  if (
+    !message ||
+    typeof message !== "object" ||
+    Array.isArray(message) ||
+    Object.keys(message).length !== 1 ||
+    !message.setup ||
+    typeof message.setup !== "object" ||
+    Array.isArray(message.setup)
+  ) {
+    throw new Error("The first message must contain a valid setup object.");
   }
 
-  const keys = Object.keys(message);
-  if (keys.length !== 1 || keys[0] !== "setup") return null;
+  message.setup.model = `models/${LIVE_MODEL}`;
 
-  const setup = message.setup;
-  if (setup === null || typeof setup !== "object" || Array.isArray(setup)) {
-    return null;
-  }
-
-  setup.model = `models/${model}`;
   return JSON.stringify(message);
 }
 
-function frameSize(data) {
-  if (typeof data === "string") return data.length;
-  if (data && typeof data.byteLength === "number") return data.byteLength;
-  return 0;
+function safeClose(socket, code = 1000, reason = "Connection closed.") {
+  try {
+    if (socket && socket.readyState === 1) {
+      socket.close(code, reason.slice(0, 120));
+    }
+  } catch {
+    // Socket may already be closing.
+  }
+}
+
+function allowedCloseCode(code) {
+  return (
+    code === 1000 ||
+    (Number.isInteger(code) && code >= 3000 && code <= 4999)
+  );
 }
 
 async function handleLiveSocket(request, env) {
   if (request.method !== "GET") {
-    return jsonResponse(
-      {
-        error: "Method Not Allowed",
-        message: "The live voice endpoint accepts GET requests only."
-      },
-      405
-    );
+    return jsonResponse({ error: "Method not allowed." }, 405);
   }
 
-  const upgrade = request.headers.get("Upgrade");
-  if (!upgrade || upgrade.toLowerCase() !== "websocket") {
-    return jsonResponse(
-      {
-        error: "Upgrade Required",
-        message: "The live voice endpoint accepts WebSocket connections only."
-      },
-      426
-    );
+  if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+    return jsonResponse({ error: "WebSocket upgrade required." }, 426);
   }
 
-  const apiKey = env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return jsonResponse(
-      {
-        error: "Service Unavailable",
-        message: "The live voice service is not configured yet."
-      },
-      503
-    );
+  if (!isAllowedOrigin(request, env)) {
+    return jsonResponse({ error: "Origin not allowed." }, 403);
   }
 
-  const model = env.GEMINI_LIVE_MODEL || DEFAULT_LIVE_MODEL;
+  if (!env.GEMINI_API_KEY) {
+    return jsonResponse({ error: "Server configuration is incomplete." }, 503);
+  }
 
   let upstreamResponse;
+
   try {
-    upstreamResponse = await fetch(
-      `${GEMINI_LIVE_ENDPOINT}?key=${encodeURIComponent(apiKey)}`,
-      { headers: { Upgrade: "websocket" } }
-    );
-  } catch {
-    // Never log the failing URL: it carries the API key.
-    console.log("drukma live: upstream connection failed");
-    return jsonResponse(
-      {
-        error: "Bad Gateway",
-        message: "The live voice service is not reachable right now."
+    const upstreamUrl =
+      `${GEMINI_LIVE_ENDPOINT}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+
+    upstreamResponse = await fetch(upstreamUrl, {
+      headers: {
+        Upgrade: "websocket",
       },
-      502
-    );
+    });
+  } catch {
+    return jsonResponse({ error: "Could not connect to the AI service." }, 502);
   }
 
-  const upstream = upstreamResponse.webSocket;
-  if (!upstream) {
-    console.log("drukma live: upstream did not return a WebSocket");
+  const upstreamSocket = upstreamResponse.webSocket;
+
+  if (upstreamResponse.status !== 101 || !upstreamSocket) {
     return jsonResponse(
-      {
-        error: "Bad Gateway",
-        message: "The live voice service did not accept the session."
-      },
+      { error: "The AI service rejected the WebSocket connection." },
       502
     );
   }
 
   const pair = new WebSocketPair();
-  const browser = pair[1];
-  const client = pair[0];
+  const clientSocket = pair[0];
+  const serverSocket = pair[1];
 
-  browser.accept();
-  upstream.accept();
+  serverSocket.accept({ allowHalfOpen: true });
+  upstreamSocket.accept({ allowHalfOpen: true });
 
+  let setupReceived = false;
+  let setupReady = false;
   let closed = false;
-  let setupDone = false;
 
-  const closeBoth = (code, reason) => {
+  const queuedFrames = [];
+  let queuedBytes = 0;
+
+  let setupTimer;
+  let sessionTimer;
+
+  function clearTimers() {
+    clearTimeout(setupTimer);
+    clearTimeout(sessionTimer);
+  }
+
+  function closeBoth(code = 1000, reason = "Connection closed.") {
     if (closed) return;
+
     closed = true;
-    try {
-      browser.close(code, reason);
-    } catch {
-      // The socket may already be gone.
-    }
-    try {
-      upstream.close(code, reason);
-    } catch {
-      // The socket may already be gone.
-    }
-  };
+    clearTimers();
 
-  browser.addEventListener("message", (event) => {
+    safeClose(serverSocket, code, reason);
+    safeClose(upstreamSocket, code, reason);
+  }
+
+  function flushQueue() {
+    if (!setupReady || closed) return;
+
+    while (queuedFrames.length > 0) {
+      const frame = queuedFrames.shift();
+
+      try {
+        upstreamSocket.send(frame);
+      } catch {
+        closeBoth(1011, "Could not forward client message.");
+        return;
+      }
+    }
+
+    queuedBytes = 0;
+  }
+
+  serverSocket.addEventListener("message", (event) => {
     if (closed) return;
 
-    const data = event.data;
-    if (frameSize(data) > MAX_CLIENT_FRAME_BYTES) {
-      closeBoth(1009, "Message too large");
+    if (typeof event.data !== "string") {
+      closeBoth(1008, "Only JSON text messages are accepted.");
       return;
     }
 
-    let frame;
-    if (!setupDone) {
-      frame = prepareSetupFrame(data, model);
-      if (frame === null) {
-        closeBoth(1008, "The first message must be a valid setup message");
+    const frameSize = getTextFrameSize(event.data);
+
+    if (frameSize > MAX_CLIENT_FRAME_BYTES) {
+      closeBoth(1009, "Message is too large.");
+      return;
+    }
+
+    if (!setupReceived) {
+      let setupFrame;
+
+      try {
+        setupFrame = prepareSetupFrame(event.data);
+      } catch {
+        closeBoth(1008, "Invalid setup message.");
         return;
       }
-      setupDone = true;
-    } else {
-      if (typeof data !== "string") {
-        closeBoth(1003, "Binary frames are not supported");
+
+      setupReceived = true;
+
+      try {
+        upstreamSocket.send(setupFrame);
+      } catch {
+        closeBoth(1011, "Could not send setup message.");
         return;
       }
-      frame = data;
+
+      setupTimer = setTimeout(() => {
+        closeBoth(1011, "AI setup timed out.");
+      }, SETUP_TIMEOUT_MS);
+
+      return;
+    }
+
+    if (!setupReady) {
+      if (
+        queuedFrames.length >= MAX_QUEUED_FRAMES ||
+        queuedBytes + frameSize > MAX_QUEUED_BYTES
+      ) {
+        closeBoth(1008, "Too many messages before setup completed.");
+        return;
+      }
+
+      queuedFrames.push(event.data);
+      queuedBytes += frameSize;
+      return;
     }
 
     try {
-      upstream.send(frame);
+      upstreamSocket.send(event.data);
     } catch {
-      closeBoth(1011, "The live voice service stopped receiving data");
+      closeBoth(1011, "Could not forward client message.");
     }
   });
 
-  upstream.addEventListener("message", (event) => {
+  upstreamSocket.addEventListener("message", (event) => {
     if (closed) return;
+
+    if (typeof event.data === "string") {
+      let message;
+
+      try {
+        message = JSON.parse(event.data);
+      } catch {
+        // Forward non-JSON text unchanged; do not interpret it as setup.
+      }
+
+      if (message?.setupComplete) {
+        setupReady = true;
+        clearTimeout(setupTimer);
+      }
+
+      if (message?.error) {
+        try {
+          serverSocket.send(event.data);
+        } catch {
+          // Client may already be disconnected.
+        }
+
+        closeBoth(1011, "The AI service returned an error.");
+        return;
+      }
+    }
+
     try {
-      browser.send(event.data);
+      serverSocket.send(event.data);
     } catch {
-      closeBoth(1011, "The browser connection stopped receiving data");
+      closeBoth(1011, "Could not forward AI response.");
+      return;
+    }
+
+    if (setupReady) {
+      flushQueue();
     }
   });
 
-  browser.addEventListener("close", (event) => {
-    closeBoth(event.code === 1000 ? 1000 : 1001, "Client closed the session");
+  serverSocket.addEventListener("close", (event) => {
+    const code = allowedCloseCode(event.code) ? event.code : 1000;
+    closeBoth(code, "Client disconnected.");
   });
 
-  browser.addEventListener("error", () => {
-    closeBoth(1011, "Browser connection error");
+  upstreamSocket.addEventListener("close", (event) => {
+    const code = allowedCloseCode(event.code) ? event.code : 1011;
+    closeBoth(code, "AI connection closed.");
   });
 
-  upstream.addEventListener("close", (event) => {
-    closeBoth(event.code === 1000 ? 1000 : 1011, "Live voice session ended");
+  serverSocket.addEventListener("error", () => {
+    closeBoth(1011, "Client WebSocket error.");
   });
 
-  upstream.addEventListener("error", () => {
-    closeBoth(1011, "Live voice service error");
+  upstreamSocket.addEventListener("error", () => {
+    closeBoth(1011, "AI WebSocket error.");
   });
 
-  return new Response(null, { status: 101, webSocket: client });
+  sessionTimer = setTimeout(() => {
+    closeBoth(1000, "Session time limit reached.");
+  }, MAX_SESSION_MS);
+
+  return new Response(null, {
+    status: 101,
+    webSocket: clientSocket,
+  });
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (request.method === "GET" && url.pathname === "/") {
-      return Response.json({
+    if (url.pathname === "/" && request.method === "GET") {
+      return jsonResponse({
         name: "DRUKMA AI",
         status: "initializing",
-        message: "DRUKMA backend is online."
+        message: "DRUKMA backend is online.",
       });
     }
 
-    if (request.method === "GET" && url.pathname === "/health") {
-      return Response.json({
+    if (url.pathname === "/health" && request.method === "GET") {
+      return jsonResponse({
+        success: true,
         status: "ok",
         service: "drukma-ai-api",
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     }
 
@@ -236,12 +334,6 @@ export default {
       return handleLiveSocket(request, env);
     }
 
-    return Response.json(
-      {
-        error: "Not Found",
-        message: "The requested endpoint does not exist."
-      },
-      { status: 404 }
-    );
-  }
+    return jsonResponse({ error: "Not found." }, 404);
+  },
 };
