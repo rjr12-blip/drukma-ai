@@ -2,6 +2,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "drukma-ai-api",
   "main": "src/index.js",
-  "compatibility_date": "2026-12-14",
+  "compatibility_date": "2026-12-13",
   "workers_dev": true
 }
