@@ -6,7 +6,8 @@ const LIVE_MODEL = "gemini-4-live";
 const MAX_CLIENT_FRAME_BYTES = 1024 * 1024;
 const MAX_QUEUED_FRAMES = 8;
 const MAX_QUEUED_BYTES = 2 * 1024 * 1024;
-const SETUP_TIMEOUT_MS = 15_000;
+const UPSTREAM_CONNECT_TIMEOUT_MS = 12_000;
+const SETUP_TIMEOUT_MS = 20_000;
 const MAX_SESSION_MS = 9 * 60 * 1000;
 
 function jsonResponse(data, status = 200) {
@@ -29,7 +30,6 @@ function getAllowedOrigins(env) {
 function isAllowedOrigin(request, env) {
   const origin = request.headers.get("Origin");
   const allowed = getAllowedOrigins(env);
-
   return Boolean(origin && allowed.includes(origin));
 }
 
@@ -41,13 +41,11 @@ function prepareSetupFrame(raw) {
   if (typeof raw !== "string") {
     throw new Error("The setup message must be JSON text.");
   }
-
   if (getTextFrameSize(raw) > MAX_CLIENT_FRAME_BYTES) {
     throw new Error("The setup message is too large.");
   }
 
   let message;
-
   try {
     message = JSON.parse(raw);
   } catch {
@@ -67,17 +65,18 @@ function prepareSetupFrame(raw) {
   }
 
   message.setup.model = `models/${LIVE_MODEL}`;
-
   return JSON.stringify(message);
 }
 
 function safeClose(socket, code = 1000, reason = "Connection closed.") {
   try {
-    if (socket && socket.readyState === 1) {
+    // In allowHalfOpen mode, a peer-initiated close leaves the socket in
+    // CLOSING. Calling close() is required to complete that handshake.
+    if (socket && (socket.readyState === 1 || socket.readyState === 2)) {
       socket.close(code, reason.slice(0, 120));
     }
   } catch {
-    // Socket may already be closing.
+    // The peer may already have completed the close handshake.
   }
 }
 
@@ -86,6 +85,17 @@ function allowedCloseCode(code) {
     code === 1000 ||
     (Number.isInteger(code) && code >= 3000 && code <= 4999)
   );
+}
+
+function logUpstreamFailure(stage, error) {
+  const message = String(error?.message || error || "Unknown error")
+    .replace(/key=[^&\s]+/gi, "key=[redacted]")
+    .slice(0, 500);
+  console.error("[DRUKMA] Gemini upstream failure", {
+    stage,
+    name: error?.name || "Error",
+    message,
+  });
 }
 
 async function handleLiveSocket(request, env) {
@@ -102,27 +112,60 @@ async function handleLiveSocket(request, env) {
   }
 
   if (!env.GEMINI_API_KEY) {
+    console.error("[DRUKMA] GEMINI_API_KEY is not configured.");
     return jsonResponse({ error: "Server configuration is incomplete." }, 503);
   }
 
   let upstreamResponse;
+  const connectController = new AbortController();
+  const connectTimer = setTimeout(
+    () => connectController.abort("Gemini WebSocket handshake timed out."),
+    UPSTREAM_CONNECT_TIMEOUT_MS
+  );
 
   try {
     const upstreamUrl =
       `${GEMINI_LIVE_ENDPOINT}?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
 
     upstreamResponse = await fetch(upstreamUrl, {
-      headers: {
-        Upgrade: "websocket",
-      },
+      headers: { Upgrade: "websocket" },
+      signal: connectController.signal,
     });
-  } catch {
-    return jsonResponse({ error: "Could not connect to the AI service." }, 502);
+  } catch (error) {
+    logUpstreamFailure("websocket_handshake", error);
+    clearTimeout(connectTimer);
+    return jsonResponse(
+      { error: "The AI service connection failed or timed out." },
+      502
+    );
+  } finally {
+    clearTimeout(connectTimer);
   }
 
   const upstreamSocket = upstreamResponse.webSocket;
-
   if (upstreamResponse.status !== 101 || !upstreamSocket) {
+    let providerError = null;
+    try {
+      const body = await upstreamResponse.text();
+      try {
+        const parsed = JSON.parse(body);
+        providerError = {
+          code: parsed?.error?.code,
+          status: parsed?.error?.status,
+          message: String(parsed?.error?.message || "").slice(0, 300),
+        };
+      } catch {
+        providerError = { message: body.slice(0, 300) };
+      }
+    } catch {
+      providerError = { message: "Provider error body unavailable." };
+    }
+
+    console.error("[DRUKMA] Gemini rejected WebSocket handshake", {
+      httpStatus: upstreamResponse.status,
+      providerError,
+    });
+
     return jsonResponse(
       { error: "The AI service rejected the WebSocket connection." },
       502
@@ -142,7 +185,6 @@ async function handleLiveSocket(request, env) {
 
   const queuedFrames = [];
   let queuedBytes = 0;
-
   let setupTimer;
   let sessionTimer;
 
@@ -153,10 +195,8 @@ async function handleLiveSocket(request, env) {
 
   function closeBoth(code = 1000, reason = "Connection closed.") {
     if (closed) return;
-
     closed = true;
     clearTimers();
-
     safeClose(serverSocket, code, reason);
     safeClose(upstreamSocket, code, reason);
   }
@@ -166,15 +206,14 @@ async function handleLiveSocket(request, env) {
 
     while (queuedFrames.length > 0) {
       const frame = queuedFrames.shift();
-
       try {
         upstreamSocket.send(frame);
-      } catch {
+      } catch (error) {
+        logUpstreamFailure("queued_message_forward", error);
         closeBoth(1011, "Could not forward client message.");
         return;
       }
     }
-
     queuedBytes = 0;
   }
 
@@ -187,7 +226,6 @@ async function handleLiveSocket(request, env) {
     }
 
     const frameSize = getTextFrameSize(event.data);
-
     if (frameSize > MAX_CLIENT_FRAME_BYTES) {
       closeBoth(1009, "Message is too large.");
       return;
@@ -195,7 +233,6 @@ async function handleLiveSocket(request, env) {
 
     if (!setupReceived) {
       let setupFrame;
-
       try {
         setupFrame = prepareSetupFrame(event.data);
       } catch {
@@ -204,18 +241,18 @@ async function handleLiveSocket(request, env) {
       }
 
       setupReceived = true;
-
       try {
         upstreamSocket.send(setupFrame);
-      } catch {
+      } catch (error) {
+        logUpstreamFailure("setup_message_send", error);
         closeBoth(1011, "Could not send setup message.");
         return;
       }
 
       setupTimer = setTimeout(() => {
+        console.error("[DRUKMA] Gemini setupComplete was not received in time.");
         closeBoth(1011, "AI setup timed out.");
       }, SETUP_TIMEOUT_MS);
-
       return;
     }
 
@@ -227,7 +264,6 @@ async function handleLiveSocket(request, env) {
         closeBoth(1008, "Too many messages before setup completed.");
         return;
       }
-
       queuedFrames.push(event.data);
       queuedBytes += frameSize;
       return;
@@ -235,7 +271,8 @@ async function handleLiveSocket(request, env) {
 
     try {
       upstreamSocket.send(event.data);
-    } catch {
+    } catch (error) {
+      logUpstreamFailure("client_message_forward", error);
       closeBoth(1011, "Could not forward client message.");
     }
   });
@@ -245,11 +282,10 @@ async function handleLiveSocket(request, env) {
 
     if (typeof event.data === "string") {
       let message;
-
       try {
         message = JSON.parse(event.data);
       } catch {
-        // Forward non-JSON text unchanged; do not interpret it as setup.
+        // Forward non-JSON text unchanged.
       }
 
       if (message?.setupComplete) {
@@ -263,7 +299,6 @@ async function handleLiveSocket(request, env) {
         } catch {
           // Client may already be disconnected.
         }
-
         closeBoth(1011, "The AI service returned an error.");
         return;
       }
@@ -271,14 +306,13 @@ async function handleLiveSocket(request, env) {
 
     try {
       serverSocket.send(event.data);
-    } catch {
+    } catch (error) {
+      logUpstreamFailure("upstream_response_forward", error);
       closeBoth(1011, "Could not forward AI response.");
       return;
     }
 
-    if (setupReady) {
-      flushQueue();
-    }
+    if (setupReady) flushQueue();
   });
 
   serverSocket.addEventListener("close", (event) => {
@@ -291,11 +325,13 @@ async function handleLiveSocket(request, env) {
     closeBoth(code, "AI connection closed.");
   });
 
-  serverSocket.addEventListener("error", () => {
+  serverSocket.addEventListener("error", (event) => {
+    logUpstreamFailure("client_websocket", event?.error || "Client socket error");
     closeBoth(1011, "Client WebSocket error.");
   });
 
-  upstreamSocket.addEventListener("error", () => {
+  upstreamSocket.addEventListener("error", (event) => {
+    logUpstreamFailure("gemini_websocket", event?.error || "Upstream socket error");
     closeBoth(1011, "AI WebSocket error.");
   });
 
