@@ -204,6 +204,12 @@ async function handleLiveSocket(request, env) {
     safeClose(upstreamSocket, code, reason);
   }
 
+  // Do not leave an accepted client connection idle indefinitely before setup.
+  setupTimer = setTimeout(() => {
+    console.error("[DRUKMA] Client did not send the initial setup message in time.");
+    closeBoth(1008, "Setup message timed out.");
+  }, SETUP_TIMEOUT_MS);
+
   function flushQueue() {
     if (!setupReady || closed) return;
 
@@ -244,6 +250,7 @@ async function handleLiveSocket(request, env) {
       }
 
       setupReceived = true;
+      clearTimeout(setupTimer);
       try {
         upstreamSocket.send(setupFrame);
       } catch (error) {
