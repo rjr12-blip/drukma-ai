@@ -82,8 +82,11 @@ function safeClose(socket, code = 1000, reason = "Connection closed.") {
 
 function allowedCloseCode(code) {
   return (
-    code === 1000 ||
-    (Number.isInteger(code) && code >= 3000 && code <= 4999)
+    Number.isInteger(code) &&
+    (
+      (code >= 1000 && code <= 1014 && ![1004, 1005, 1006].includes(code)) ||
+      (code >= 3000 && code <= 4999)
+    )
   );
 }
 
@@ -317,12 +320,14 @@ async function handleLiveSocket(request, env) {
 
   serverSocket.addEventListener("close", (event) => {
     const code = allowedCloseCode(event.code) ? event.code : 1000;
-    closeBoth(code, "Client disconnected.");
+    const reason = event.reason || "Client disconnected.";
+    closeBoth(code, reason);
   });
 
   upstreamSocket.addEventListener("close", (event) => {
     const code = allowedCloseCode(event.code) ? event.code : 1011;
-    closeBoth(code, "AI connection closed.");
+    const reason = event.reason || "AI connection closed.";
+    closeBoth(code, reason);
   });
 
   serverSocket.addEventListener("error", (event) => {
