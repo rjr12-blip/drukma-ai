@@ -7,8 +7,9 @@ const MAX_CLIENT_FRAME_BYTES = 1024 * 1024;
 const MAX_QUEUED_FRAMES = 8;
 const MAX_QUEUED_BYTES = 2 * 1024 * 1024;
 const UPSTREAM_CONNECT_TIMEOUT_MS = 12_000;
-const SETUP_TIMEOUT_MS = 20_000;
-const MAX_SESSION_MS = 9 * 60 * 1000;
+const SETUP_TIMEOUT_MS = 25_000;
+const SESSION_WARNING_MS = 8 * 60 * 1000 + 30_000;
+const MAX_SESSION_MS = 9 * 60 * 1000 + 30_000;
 
 function jsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -25,6 +26,32 @@ function getAllowedOrigins(env) {
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
+}
+
+function corsHeaders(request, env) {
+  const origin = request.headers.get("Origin");
+  const headers = {
+    "Cache-Control": "no-store",
+    "Vary": "Origin",
+  };
+
+  if (origin && getAllowedOrigins(env).includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Methods"] = "GET, OPTIONS";
+    headers["Access-Control-Allow-Headers"] = "Content-Type";
+  }
+
+  return headers;
+}
+
+function healthResponse(data, request, env) {
+  return new Response(JSON.stringify(data), {
+    status: 200,
+    headers: {
+      ...corsHeaders(request, env),
+      "Content-Type": "application/json; charset=utf-8",
+    },
+  });
 }
 
 function isAllowedOrigin(request, env) {
@@ -92,7 +119,7 @@ function allowedCloseCode(code) {
 
 function logUpstreamFailure(stage, error) {
   const message = String(error?.message || error || "Unknown error")
-    .replace(/key=[^&\s]+/gi, "key=[redacted]")
+    .replace(/([?&]key=)[^&\s]+/gi, "$1[redacted]")
     .slice(0, 500);
   console.error("[DRUKMA] Gemini upstream failure", {
     stage,
@@ -190,10 +217,12 @@ async function handleLiveSocket(request, env) {
   let queuedBytes = 0;
   let setupTimer;
   let sessionTimer;
+  let sessionWarningTimer;
 
   function clearTimers() {
     clearTimeout(setupTimer);
     clearTimeout(sessionTimer);
+    clearTimeout(sessionWarningTimer);
   }
 
   function closeBoth(code = 1000, reason = "Connection closed.") {
@@ -347,8 +376,23 @@ async function handleLiveSocket(request, env) {
     closeBoth(1011, "AI WebSocket error.");
   });
 
+  sessionWarningTimer = setTimeout(() => {
+    if (closed) return;
+    try {
+      serverSocket.send(JSON.stringify({
+        drukmaControl: {
+          type: "session_warning",
+          message: "The voice connection is approaching its refresh limit.",
+          reconnectWithinMs: 45_000,
+        },
+      }));
+    } catch (error) {
+      logUpstreamFailure("session_warning_send", error);
+    }
+  }, SESSION_WARNING_MS);
+
   sessionTimer = setTimeout(() => {
-    closeBoth(1000, "Session time limit reached.");
+    closeBoth(1012, "Connection refresh deadline reached.");
   }, MAX_SESSION_MS);
 
   return new Response(null, {
@@ -361,21 +405,28 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === "/health" && request.method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers: corsHeaders(request, env),
+      });
+    }
+
     if (url.pathname === "/" && request.method === "GET") {
       return jsonResponse({
         name: "DRUKMA AI",
-        status: "initializing",
+        status: "online",
         message: "DRUKMA backend is online.",
       });
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      return jsonResponse({
+      return healthResponse({
         success: true,
         status: "ok",
         service: "drukma-ai-api",
         timestamp: new Date().toISOString(),
-      });
+      }, request, env);
     }
 
     if (url.pathname === "/ws") {
