@@ -100,6 +100,36 @@ function logUpstreamFailure(stage, error) {
   });
 }
 
+
+function sanitizeProviderText(value) {
+  return String(value || "")
+    .replace(/([?&]key=)[^&\\s]+/gi, "$1[redacted]")
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted]")
+    .slice(0, 300);
+}
+
+function logGeminiSetupEvent(event, parsedMessage, sequence) {
+  const data = event?.data;
+  const summary = {
+    sequence,
+    dataType: typeof data,
+    byteLength: typeof data === "string" ? getTextFrameSize(data) : undefined,
+    topLevelKeys: parsedMessage && typeof parsedMessage === "object"
+      ? Object.keys(parsedMessage).slice(0, 20)
+      : [],
+    setupComplete: Boolean(parsedMessage?.setupComplete),
+    hasError: Boolean(parsedMessage?.error),
+  };
+  if (parsedMessage?.error) {
+    summary.providerError = {
+      code: parsedMessage.error.code,
+      status: parsedMessage.error.status,
+      message: sanitizeProviderText(parsedMessage.error.message),
+    };
+  }
+  console.info("[DRUKMA] Gemini setup diagnostic", summary);
+}
+
 async function handleLiveSocket(request, env) {
   if (request.method !== "GET") return jsonResponse({ error: "Method not allowed." }, request, env, 405);
   if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
@@ -146,6 +176,11 @@ async function handleLiveSocket(request, env) {
     return jsonResponse({ error: "The AI service rejected the WebSocket connection." }, request, env, 502);
   }
 
+  console.info("[DRUKMA] Gemini WebSocket handshake accepted", {
+    httpStatus: upstreamResponse.status,
+    model: LIVE_MODEL,
+  });
+
   const pair = new WebSocketPair();
   const clientSocket = pair[0];
   const serverSocket = pair[1];
@@ -154,6 +189,7 @@ async function handleLiveSocket(request, env) {
 
   let setupReceived = false;
   let setupReady = false;
+  let setupDiagnosticCount = 0;
   let closed = false;
   const queuedFrames = [];
   let queuedBytes = 0;
@@ -242,10 +278,16 @@ async function handleLiveSocket(request, env) {
 
   upstreamSocket.addEventListener("message", (event) => {
     if (closed) return;
+    let message;
     if (typeof event.data === "string") {
-      let message;
       try { message = JSON.parse(event.data); }
       catch { /* Forward non-JSON text unchanged. */ }
+    }
+    if (!setupReady && setupDiagnosticCount < 3) {
+      setupDiagnosticCount += 1;
+      logGeminiSetupEvent(event, message, setupDiagnosticCount);
+    }
+    if (typeof event.data === "string") {
       if (message?.setupComplete) {
         setupReady = true;
         clearTimeout(setupTimer);
@@ -270,6 +312,12 @@ async function handleLiveSocket(request, env) {
     closeBoth(code, event.reason || "Client disconnected.");
   });
   upstreamSocket.addEventListener("close", (event) => {
+    console.error("[DRUKMA] Gemini upstream WebSocket closed", {
+      code: event.code,
+      reason: sanitizeProviderText(event.reason),
+      wasClean: event.wasClean,
+      setupReady,
+    });
     const code = allowedCloseCode(event.code) ? event.code : 1011;
     closeBoth(code, event.reason || "AI connection closed.");
   });
@@ -278,6 +326,11 @@ async function handleLiveSocket(request, env) {
     closeBoth(1011, "Client WebSocket error.");
   });
   upstreamSocket.addEventListener("error", (event) => {
+    console.error("[DRUKMA] Gemini upstream WebSocket error event", {
+      name: event?.error?.name || "WebSocketError",
+      message: sanitizeProviderText(event?.error?.message || "No error detail provided."),
+      setupReady,
+    });
     logUpstreamFailure("gemini_websocket", event?.error || "Upstream socket error");
     closeBoth(1011, "AI WebSocket error.");
   });
