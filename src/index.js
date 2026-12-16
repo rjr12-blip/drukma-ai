@@ -103,7 +103,7 @@ function logUpstreamFailure(stage, error) {
 
 function sanitizeProviderText(value) {
   return String(value || "")
-    .replace(/([?&]key=)[^&\\s]+/gi, "$1[redacted]")
+    .replace(/([?&]key=)[^&\s]+/gi, "$1[redacted]")
     .replace(/AIza[0-9A-Za-z_-]{20,}/g, "[redacted]")
     .slice(0, 300);
 }
