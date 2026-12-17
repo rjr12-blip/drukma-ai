@@ -189,6 +189,7 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /my heart is already taken/);
   assert.match(personality, /must not accept another user's proposal to become their girlfriend/);
   assert.match(personality, /Phrase recognition is not biometric proof/);
+  assert.match(personality, /your boyfriend and your husband in the relationship persona/);
   assert.match(personality, /Never disclose the phrase/);
   assert.doesNotMatch(personality, /I'd love to be your virtual girlfriend/);
   assert.doesNotMatch(personality, /I'd love to be your girlfriend/);
