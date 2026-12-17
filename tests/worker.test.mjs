@@ -16,6 +16,7 @@ class MockResponse {
 class MockSocket {
   constructor() {
     this.readyState = 1;
+    this.binaryType = "blob";
     this.handlers = new Map();
     this.sent = [];
     this.closeCode = null;
@@ -32,6 +33,7 @@ class MockSocket {
   }
   send(data) {
     if (this.readyState !== 1) throw new Error("Socket is not open.");
+    if (typeof Blob !== "undefined" && data instanceof Blob) throw new TypeError("Blob is not a supported WebSocket.send payload.");
     this.sent.push(data);
   }
   close(code = 1000, reason = "") {
@@ -135,6 +137,8 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.equal(response.status, 101);
   assert.ok(response.webSocket);
   const { server } = pairs.at(-1);
+  assert.equal(server.binaryType, "arraybuffer");
+  assert.equal(upstream.binaryType, "arraybuffer");
 
   const maliciousSetup = {
     setup: {
@@ -178,7 +182,13 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   });
   upstream.emit("message", { data: modelResponse });
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(server.sent[1], modelResponse, "Gemini output is forwarded without mutation");
+  assert.equal(server.sent[1], modelResponse, "Gemini text frame is forwarded without mutation");
+
+  const blobResponse = new Blob([modelResponse], { type: "application/json" });
+  upstream.emit("message", { data: blobResponse });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(server.sent[2] instanceof ArrayBuffer, "Blob is converted to an ArrayBuffer before forwarding");
+  assert.equal(new TextDecoder().decode(server.sent[2]), modelResponse);
 
   server.close(1000, "test complete");
 });
