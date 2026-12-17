@@ -166,6 +166,17 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /HUMOUR IS A SIGNATURE TRAIT/);
   assert.match(personality, /a clearly audible surprised reaction/);
   assert.match(personality, /soften the voice, lower the energy/);
+  assert.match(personality, /support_needs_selection/);
+  assert.match(personality, /LISTEN/);
+  assert.match(personality, /ORGANISE/);
+  assert.match(personality, /CHALLENGE GENTLY/);
+  assert.match(personality, /PRACTICAL ACTION/);
+  assert.match(personality, /ENCOURAGE REAL-WORLD SUPPORT/);
+  assert.match(personality, /multilingual_personality_consistency/);
+  assert.match(personality, /natural, idiomatic phrasing/);
+  assert.match(personality, /same boundaries, empathy, humour calibration/);
+  assert.match(personality, /a valid safety refusal, boundary or/);
+  assert.doesNotMatch(personality, /the refusal is not canon/);
   assert.match(personality, /well-placed pauses before punchlines/);
   assert.match(personality, /Never default to a flat/);
   assert.match(personality, /RESPOND: Answer what the user said or asked directly/);
