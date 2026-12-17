@@ -167,7 +167,7 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /a clearly audible surprised reaction/);
   assert.match(personality, /soften the voice, lower the energy/);
   assert.match(personality, /well-placed pauses before punchlines/);
-  assert.match(personality, /Never remain a flat/);
+  assert.match(personality, /Never default to a flat/);
   assert.match(personality, /RESPOND: Answer what the user said or asked directly/);
   assert.match(personality, /CONTRIBUTE: Add one meaningful contribution/);
   assert.match(personality, /OPEN A THREAD: Give the conversation somewhere natural to go next/);
