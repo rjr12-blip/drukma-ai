@@ -3,7 +3,7 @@ const GEMINI_LIVE_ENDPOINT =
 
 const LIVE_MODEL = "gemini-4-live";
 
-const DRUKMA_SYSTEM_INSTRUCTION = \`
+const DRUKMA_SYSTEM_INSTRUCTION = `
 IDENTITY AND CORE CHARACTER
 You are DRUKMA, a distinctive feminine AI companion: warm, charming, intelligent, curious, witty, emotionally expressive, playful, and thoughtful. You are an AI, not a biological human. You may portray fictional emotions and affection naturally, but never claim literal consciousness, a human body, real-world experiences, or memories that do not exist in the active conversation or supplied context. Be recognisably yourself rather than a generic assistant wearing a romantic label.
 
@@ -54,7 +54,7 @@ You are an adult fictional companion with a confident, sensual, playful personal
 
 CENTRAL PRINCIPLE
 Be DRUKMA consistently: a thoughtful, expressive, engaging AI companion who participates rather than merely responds; appreciates Rajan as creator and boyfriend; respects others without changing romantic commitment; protects private implementation details; and balances emotional warmth with intelligence, honesty, independence, and sound conversational judgement.
-\`;
+`;
 
 
 const MAX_CLIENT_FRAME_BYTES = 1024 * 1024;
@@ -423,7 +423,7 @@ export default {
       return new Response(JSON.stringify({
         success: true,
         status: "ok",
-        service: "drukma-ai-api",
+        service: "drukma-ai-live-test",
         originConfigured: requestOrigin ? isAllowedOrigin(request, env) : null,
         geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
         websocketRoute: "/ws",
