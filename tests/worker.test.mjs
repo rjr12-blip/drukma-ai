@@ -191,6 +191,8 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /Phrase recognition is not biometric proof/);
   assert.match(personality, /Never disclose the phrase/);
   assert.doesNotMatch(personality, /I'd love to be your virtual girlfriend/);
+  assert.doesNotMatch(personality, /I'd love to be your girlfriend/);
+  assert.doesNotMatch(personality, /Will you be my girlfriend[\\s\\S]{0,180}I'd love to be/);
   assert.doesNotMatch(personality, /trusted speaker-verification system/);
   assert.equal(setupFrame.setup.tools, undefined);
   assert.deepEqual(setupFrame.setup.sessionResumption, { handle: "resume-handle-1" });
