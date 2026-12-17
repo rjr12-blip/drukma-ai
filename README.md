@@ -32,7 +32,7 @@ Do not merge this branch into `main` or deploy `wrangler.jsonc` as part of this 
 Set these in the test Worker environment:
 
 - `GEMINI_API_KEY`: Cloudflare secret (never commit it).
-- `ALLOWED_ORIGINS`: exact EdgeOne test site origin, no trailing slash. The previous test site origin recorded in logs was `https://testapp-lcslhovn.edgeone.dev`; verify the currently deployed test-site hostname before setting it.
+- `ALLOWED_ORIGINS`: exact EdgeOne test site origin, no trailing slash. Prior records show `https://testapp-rgsx7goz.edgeone.dev` and a later test deployment at `https://testapp-lcslhovn.edgeone.dev`. These are historical candidates, not proof of the currently active site. Use the exact origin shown by the currently deployed EdgeOne test page before setting this variable.
 
 The health endpoint reports whether the key and requesting origin are configured. It does not reveal the key.
 
