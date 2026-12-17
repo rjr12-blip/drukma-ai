@@ -26,3 +26,11 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Bundle test Worker without deploying
         run: npm run dry-run:test
+      - name: Package backend source for integration review
+        run: zip -r DRUKMA_Backend_Test_Source.zip src/index.js wrangler.live-test.jsonc package.json README.md
+      - name: Upload backend source artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: drukma-backend-test-source
+          path: DRUKMA_Backend_Test_Source.zip
+          if-no-files-found: error
