@@ -261,7 +261,7 @@ async function handleLiveSocket(request, env) {
           status: parsed?.error?.status,
           message: sanitizeProviderText(parsed?.error?.message || ""),
         };
-      } catch { providerError = { message: body.slice(0, 300) }; }
+      } catch { providerError = { message: sanitizeProviderText(body) }; }
     } catch { providerError = { message: "Provider error body unavailable." }; }
     console.error("[DRUKMA] Gemini rejected WebSocket handshake", {
       httpStatus: upstreamResponse.status,
@@ -370,12 +370,21 @@ async function handleLiveSocket(request, env) {
     }
   });
 
-  upstreamSocket.addEventListener("message", async (event) => {
+  // Preserve upstream WebSocket message order when a binary Blob needs async decoding.
+  let upstreamMessageChain = Promise.resolve();
+  upstreamSocket.addEventListener("message", (event) => {
+    upstreamMessageChain = upstreamMessageChain
+      .then(() => processUpstreamMessage(event))
+      .catch((error) => {
+        logUpstreamFailure("upstream_message_processing", error);
+        closeBoth(1011, "Could not process an AI response.");
+      });
+  });
+
+  async function processUpstreamMessage(event) {
     if (closed) return;
 
-    // Gemini Live may deliver JSON WebSocket frames as text or binary data.
-    // Decode both forms before inspecting setupComplete/error, while still
-    // forwarding the original frame unchanged to the client.
+    // Decode JSON frames before inspecting setupComplete/error; forward the original frame unchanged.
     let messageText = null;
     try {
       if (typeof event.data === "string") {
@@ -428,7 +437,7 @@ async function handleLiveSocket(request, env) {
     }
 
     if (setupReady) flushQueue();
-  });
+  }
 
   serverSocket.addEventListener("close", (event) => {
     const code = allowedCloseCode(event.code) ? event.code : 1000;
