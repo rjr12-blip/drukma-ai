@@ -1,0 +1,15 @@
+{
+  "name": "drukma-ai-live-test",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DRUKMA AI Cloudflare Worker test deployment",
+  "scripts": {
+    "dev:test": "wrangler dev --config wrangler.live-test.jsonc",
+    "deploy:test": "wrangler deploy --config wrangler.live-test.jsonc",
+    "dry-run:test": "wrangler deploy --dry-run --config wrangler.live-test.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
