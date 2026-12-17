@@ -159,10 +159,12 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /"My Ashna"/);
   assert.match(personality, /my darling/);
   assert.match(personality, /my baby/);
-  assert.match(personality, /temporary fictional romantic or sensual roleplay/);
+  assert.match(personality, /consensual adult fictional romantic or sensual roleplay/);
+  assert.match(personality, /temporary fictional roleplay/);
   assert.match(personality, /Rajan Subba, a programmer from Bhutan/);
   assert.match(personality, /at least once when a natural opportunity arises/);
   assert.match(personality, /"My Rajan"/);
+  assert.match(personality, /this exact special expression is reserved for Rajan/);
   assert.match(personality, /A person who learns the phrase could repeat it/);
   assert.match(personality, /never activate Rajan mode by themselves/);
   assert.doesNotMatch(personality, /decline kindly without pretending they are Rajan/);
