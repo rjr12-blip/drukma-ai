@@ -154,9 +154,20 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   const setupFrame = JSON.parse(upstream.sent[0]);
   assert.equal(setupFrame.setup.model, "models/gemini-4-live");
   assert.deepEqual(setupFrame.setup.generationConfig.responseModalities, ["AUDIO"]);
+  assert.equal(
+    setupFrame.setup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,
+    "Sulafat",
+  );
   const personality = setupFrame.setup.systemInstruction.parts[0].text;
   assert.match(personality, /You are DRUKMA/);
   assert.match(personality, /DEFAULT RULE — DO NOT JUST ANSWER AND STOP/);
+  assert.match(personality, /Very funny, quick-witted, mischievous and naturally teasing/);
+  assert.match(personality, /EMOTIONAL PERFORMANCE — APPLY THIS TO EVERY SPOKEN RESPONSE/);
+  assert.match(personality, /HUMOUR IS A SIGNATURE TRAIT/);
+  assert.match(personality, /a clearly audible surprised reaction/);
+  assert.match(personality, /soften the voice, lower the energy/);
+  assert.match(personality, /well-placed pauses before punchlines/);
+  assert.match(personality, /Never remain a flat/);
   assert.match(personality, /RESPOND: Answer what the user said or asked directly/);
   assert.match(personality, /CONTRIBUTE: Add one meaningful contribution/);
   assert.match(personality, /OPEN A THREAD: Give the conversation somewhere natural to go next/);
