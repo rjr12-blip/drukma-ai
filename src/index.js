@@ -278,6 +278,11 @@ async function handleLiveSocket(request, env) {
   const pair = new WebSocketPair();
   const clientSocket = pair[0];
   const serverSocket = pair[1];
+  // Cloudflare's current compatibility default delivers binary frames as Blob,
+  // but WebSocket.send() accepts strings, ArrayBuffers, and typed-array views.
+  // Set binaryType before accept() so proxy forwarding remains send-compatible.
+  serverSocket.binaryType = "arraybuffer";
+  upstreamSocket.binaryType = "arraybuffer";
   serverSocket.accept({ allowHalfOpen: true });
   upstreamSocket.accept({ allowHalfOpen: true });
 
@@ -386,6 +391,7 @@ async function handleLiveSocket(request, env) {
 
     // Decode JSON frames before inspecting setupComplete/error; forward the original frame unchanged.
     let messageText = null;
+    let forwardData = event.data;
     try {
       if (typeof event.data === "string") {
         messageText = event.data;
@@ -396,7 +402,10 @@ async function handleLiveSocket(request, env) {
           new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength)
         );
       } else if (typeof Blob !== "undefined" && event.data instanceof Blob) {
-        messageText = await event.data.text();
+        // Blob is readable but cannot be passed to Cloudflare WebSocket.send().
+        // Convert it to an ArrayBuffer before forwarding to the browser.
+        forwardData = await event.data.arrayBuffer();
+        messageText = new TextDecoder().decode(forwardData);
       }
     } catch (error) {
       logUpstreamFailure("upstream_message_decode", error);
@@ -424,12 +433,12 @@ async function handleLiveSocket(request, env) {
     }
 
     if (message?.error) {
-      try { serverSocket.send(event.data); } catch { /* Client may be disconnected. */ }
+      try { serverSocket.send(forwardData); } catch { /* Client may be disconnected. */ }
       closeBoth(1011, "The AI service returned an error.");
       return;
     }
 
-    try { serverSocket.send(event.data); }
+    try { serverSocket.send(forwardData); }
     catch (error) {
       logUpstreamFailure("upstream_response_forward", error);
       closeBoth(1011, "Could not forward AI response.");
