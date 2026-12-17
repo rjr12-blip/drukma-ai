@@ -24,6 +24,8 @@ jobs:
           node-version: 22
       - name: Install Worker tooling
         run: npm install --no-audit --no-fund
+      - name: Run Worker protocol regression tests
+        run: npm test
       - name: Bundle test Worker without deploying
         run: npm run dry-run:test
       - name: Package backend source for integration review
