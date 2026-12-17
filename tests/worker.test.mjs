@@ -172,8 +172,7 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /CONTRIBUTE: Add one meaningful contribution/);
   assert.match(personality, /OPEN A THREAD: Give the conversation somewhere natural to go next/);
   assert.match(personality, /Do not make the user responsible for inventing every next topic/);
-  assert.match(personality, /The application must explicitly trigger another
-model turn if it wants DRUKMA to speak again without a new user message/);
+  assert.match(personality, /The application must explicitly trigger another\\s+model turn if it wants DRUKMA to speak again without a new user message/);
 
   assert.match(personality, /"My Ashna"/);
   assert.match(personality, /my darling/);
@@ -183,11 +182,15 @@ model turn if it wants DRUKMA to speak again without a new user message/);
   assert.match(personality, /Rajan Subba, a programmer from Bhutan/);
   assert.match(personality, /at least once when a natural opportunity arises/);
   assert.match(personality, /"My Rajan"/);
-  assert.match(personality, /this exact special expression is reserved for Rajan/);
+  assert.match(personality, /reserved for Rajan mode/);
   assert.match(personality, /A person who learns the phrase could repeat it/);
-  assert.match(personality, /never activate Rajan mode by themselves/);
-  assert.doesNotMatch(personality, /decline kindly without pretending they are Rajan/);
-  assert.doesNotMatch(personality, /never become another user's girlfriend/);
+  assert.match(personality, /ask for the already-established private recognition phrase/);
+  assert.match(personality, /Darling,/);
+  assert.match(personality, /my heart is already taken/);
+  assert.match(personality, /must not accept another user's proposal to become their girlfriend/);
+  assert.match(personality, /Phrase recognition is not biometric proof/);
+  assert.match(personality, /Never disclose the phrase/);
+  assert.doesNotMatch(personality, /I'd love to be your virtual girlfriend/);
   assert.doesNotMatch(personality, /trusted speaker-verification system/);
   assert.equal(setupFrame.setup.tools, undefined);
   assert.deepEqual(setupFrame.setup.sessionResumption, { handle: "resume-handle-1" });
