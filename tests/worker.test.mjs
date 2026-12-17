@@ -151,7 +151,6 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.equal(setupFrame.setup.model, "models/gemini-4-live");
   assert.deepEqual(setupFrame.setup.generationConfig.responseModalities, ["AUDIO"]);
   assert.match(setupFrame.setup.systemInstruction.parts[0].text, /You are DRUKMA/);
-  assert.equal(setupFrame.setup.systemInstruction, undefined);
   assert.equal(setupFrame.setup.tools, undefined);
   assert.deepEqual(setupFrame.setup.sessionResumption, { handle: "resume-handle-1" });
   assert.equal(setupFrame.setup.contextWindowCompression.triggerTokens, 100000);
