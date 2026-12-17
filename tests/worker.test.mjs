@@ -206,7 +206,7 @@ test("invalid setup and queue overflow close the client safely", async () => {
 test("upstream handshake failures return 502 and redact key-like values from logs", async () => {
   const originalError = console.error;
   const logs = [];
-  console.error = (...args) => logs.push(args.map(String).join(" "));
+  console.error = (...args) => logs.push(args.map((value) => typeof value === "string" ? value : JSON.stringify(value)).join(" "));
   try {
     const fakeKey = "AIza123456789012345678901234567890";
     globalThis.fetch = async () => ({
