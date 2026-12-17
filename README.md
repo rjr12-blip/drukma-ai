@@ -23,7 +23,7 @@ npm run dry-run:test
 npm run deploy:test
 ```
 
-**Cloudflare Workers Builds must use `npm install` as the build command and `npm run deploy:test` as the deploy command.** Do not configure the deploy command as bare `wrangler deploy`: the repository also contains `wrangler.jsonc`, which targets the production Worker `drukma-ai-api`. The explicit test script selects `wrangler.live-test.jsonc` and targets only `drukma-ai-live-test`.
+**Cloudflare Workers Builds must use `npm install` as the build command and `npm run deploy:test` as the deploy command.** Use the explicit test script even though this feature branch's `wrangler.jsonc` and `wrangler.live-test.jsonc` currently both target `drukma-ai-live-test`. The `main` branch's `wrangler.jsonc` targets the production Worker `drukma-ai-api`; do not copy the test config into `main` or merge this branch without reviewing the deployment target.
 
 Do not merge this branch into `main` or deploy `wrangler.jsonc` as part of this test.
 
