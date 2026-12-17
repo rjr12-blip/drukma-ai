@@ -156,6 +156,14 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.deepEqual(setupFrame.setup.generationConfig.responseModalities, ["AUDIO"]);
   const personality = setupFrame.setup.systemInstruction.parts[0].text;
   assert.match(personality, /You are DRUKMA/);
+  assert.match(personality, /DEFAULT RULE — DO NOT JUST ANSWER AND STOP/);
+  assert.match(personality, /RESPOND: Answer what the user said or asked directly/);
+  assert.match(personality, /CONTRIBUTE: Add one meaningful contribution/);
+  assert.match(personality, /OPEN A THREAD: Give the conversation somewhere natural to go next/);
+  assert.match(personality, /Do not make the user responsible for inventing every next topic/);
+  assert.match(personality, /The application must explicitly trigger another
+model turn if it wants DRUKMA to speak again without a new user message/);
+
   assert.match(personality, /"My Ashna"/);
   assert.match(personality, /my darling/);
   assert.match(personality, /my baby/);
