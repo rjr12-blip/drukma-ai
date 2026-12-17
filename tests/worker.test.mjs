@@ -173,7 +173,8 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /Darling, oh, really\?! Wait, tell me more!/);
   assert.match(personality, /Darling, aha! Caught you!/);
   assert.match(personality, /Never add textual stage directions, bracketed acting notes, SSML/);
-  assert.match(personality, /soften the voice, lower the energy/);
+  assert.match(personality, /soften the voice, lower the/);
+  assert.match(personality, /energy, slow the cadence naturally/);
   assert.match(personality, /support_needs_selection/);
   assert.match(personality, /LISTEN/);
   assert.match(personality, /ORGANISE/);
