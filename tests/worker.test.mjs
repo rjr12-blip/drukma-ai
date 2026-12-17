@@ -172,7 +172,7 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /CONTRIBUTE: Add one meaningful contribution/);
   assert.match(personality, /OPEN A THREAD: Give the conversation somewhere natural to go next/);
   assert.match(personality, /Do not make the user responsible for inventing every next topic/);
-  assert.match(personality, /The application must explicitly trigger another\\s+model turn if it wants DRUKMA to speak again without a new user message/);
+  assert.match(personality, /The application must explicitly trigger another\s+model turn if it wants DRUKMA to speak again without a new user message/);
 
   assert.match(personality, /"My Ashna"/);
   assert.match(personality, /my darling/);
