@@ -1,18 +1,57 @@
-# drukma-ai
-DRUKMA AI — Voice-first multilingual AI companion
+# DRUKMA AI — isolated live-test Worker
 
-## Cloudflare Worker
+This branch is the test-only backend source for DRUKMA AI.
 
-- Worker name: `drukma-ai-api`
-- Source entry point: `src/index.js`
-- Configuration: `wrangler.jsonc`
-- Production branch: `main`
+## Test Worker
 
-### Initial endpoints
+- Worker name: `drukma-ai-live-test`
+- Config: `wrangler.live-test.jsonc`
+- Entry point: `src/index.js`
+- URL: `https://drukma-ai-live-test.rajensubba559.workers.dev`
+- WebSocket route: `/ws`
+- Health route: `/health`
 
-- `GET /` — Returns DRUKMA service information.
-- `GET /health` — Returns backend health information.
+## Build and deployment
 
-### Deployment workflow
+The repository now includes a root `package.json` because the previous Cloudflare build attempts failed at `npm install` with `ENOENT: package.json not found`.
 
-The GitHub repository is connected to Cloudflare Workers Builds. Changes pushed to the production branch can trigger a build. The configured deployment command uploads a Worker version for inspection before production promotion.
+For a local test deployment:
+
+```sh
+npm install
+npm run dry-run:test
+npm run deploy:test
+```
+
+**Cloudflare Workers Builds must use `npm install` as the build command and `npm run deploy:test` as the deploy command.** Do not configure the deploy command as bare `wrangler deploy`: the repository also contains `wrangler.jsonc`, which targets the production Worker `drukma-ai-api`. The explicit test script selects `wrangler.live-test.jsonc` and targets only `drukma-ai-live-test`.
+
+Do not merge this branch into `main` or deploy `wrangler.jsonc` as part of this test.
+
+## Required Worker settings
+
+Set these in the test Worker environment:
+
+- `GEMINI_API_KEY`: Cloudflare secret (never commit it).
+- `ALLOWED_ORIGINS`: exact EdgeOne test site origin, no trailing slash. The previous test site origin recorded in logs was `https://testapp-lcslhovn.edgeone.dev`; verify the currently deployed test-site hostname before setting it.
+
+The health endpoint reports whether the key and requesting origin are configured. It does not reveal the key.
+
+## Frontend contract
+
+The matching frontend uses:
+
+- `GET /health` for non-secret configuration diagnostics.
+- `WSS /ws` for the live session.
+- A first JSON text frame containing only `{ "setup": { ... } }`.
+- Subsequent JSON text frames carrying `realtimeInput` messages.
+- 16 kHz mono PCM input, sent as base64 with MIME type `audio/pcm;rate=16000`.
+- Gemini audio output frames, decoded by the browser frontend.
+
+The Worker owns the model selection and DRUKMA system instruction. Client setup cannot override the pinned model, response modality, or system instruction.
+
+## Scope and known limitations
+
+- This is a test Worker branch; production `main` is not changed.
+- Speaker verification is not implemented. The DRUKMA instruction requires a trusted verification result before treating a speaker as Rajan; the current frontend streams microphone audio directly and does not provide such a result.
+- Origin allowlisting is not user authentication and is not a complete quota-abuse defense.
+- A successful `/health` check does not prove the Gemini WebSocket handshake or a real audio turn works.
