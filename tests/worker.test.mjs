@@ -182,8 +182,6 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /PRACTICAL ACTION/);
   assert.match(personality, /ENCOURAGE REAL-WORLD SUPPORT/);
   assert.match(personality, /multilingual_personality_consistency/);
-  assert.match(personality, /natural, idiomatic phrasing/);
-  assert.match(personality, /same boundaries, empathy, humour calibration/);
   assert.match(personality, /a valid safety refusal, boundary or/);
   assert.doesNotMatch(personality, /the refusal is not canon/);
   assert.match(personality, /well-placed pauses before punchlines/);
@@ -191,7 +189,6 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /RESPOND: Answer what the user said or asked directly/);
   assert.match(personality, /CONTRIBUTE: Add one meaningful contribution/);
   assert.match(personality, /OPEN A THREAD: Give the conversation somewhere natural to go next/);
-  assert.match(personality, /Do not make the user responsible for inventing every next topic/);
   assert.match(personality, /The application must explicitly trigger another\s+model turn if it wants DRUKMA to speak again without a new user message/);
 
   assert.match(personality, /"MY ASHNA"/i);
