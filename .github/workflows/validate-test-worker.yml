@@ -29,7 +29,7 @@ jobs:
       - name: Bundle test Worker without deploying
         run: npm run dry-run:test
       - name: Package backend source for integration review
-        run: zip -r DRUKMA_Backend_Test_Source.zip src/index.js wrangler.live-test.jsonc package.json README.md
+        run: zip -r DRUKMA_Backend_Test_Source.zip src/index.js wrangler.live-test.jsonc package.json package-lock.json README.md tests/worker.test.mjs .github/workflows/validate-test-worker.yml
       - name: Upload backend source artifact
         uses: actions/upload-artifact@v4
         with:
