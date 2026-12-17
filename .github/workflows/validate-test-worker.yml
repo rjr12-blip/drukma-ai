@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - feature/drukma-full-personality-test
+      - feature/emotional-support-multilingual-refinement
   pull_request:
     branches:
       - feature/drukma-full-personality-test
+      - feature/emotional-support-multilingual-refinement
   workflow_dispatch:
 
 permissions:
