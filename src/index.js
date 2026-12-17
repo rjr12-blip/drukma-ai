@@ -124,6 +124,18 @@ function isAllowedOrigin(request, env) {
   return Boolean(origin && getAllowedOrigins(env).includes(origin));
 }
 
+// Health diagnostics expose only non-secret status flags. Reflect the requesting
+// origin here so the frontend can read originConfigured:false and show a useful
+// setup error. The actual WebSocket route remains strictly origin-allowlisted.
+function healthCorsHeaders(request, env) {
+  const headers = corsHeaders(request, env);
+  const origin = request.headers.get("Origin");
+  if (origin && !headers["Access-Control-Allow-Origin"]) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
 function getTextFrameSize(value) {
   return new TextEncoder().encode(value).byteLength;
 }
@@ -247,7 +259,7 @@ async function handleLiveSocket(request, env) {
         providerError = {
           code: parsed?.error?.code,
           status: parsed?.error?.status,
-          message: String(parsed?.error?.message || "").slice(0, 300),
+          message: sanitizeProviderText(parsed?.error?.message || ""),
         };
       } catch { providerError = { message: body.slice(0, 300) }; }
     } catch { providerError = { message: "Provider error body unavailable." }; }
@@ -467,7 +479,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS" && url.pathname === "/health") {
-      return new Response(null, { status: 204, headers: corsHeaders(request, env) });
+      return new Response(null, { status: 204, headers: healthCorsHeaders(request, env) });
     }
     if (url.pathname === "/" && request.method === "GET") {
       return jsonResponse({ name: "DRUKMA AI", status: "online", message: "DRUKMA backend is online." }, request, env);
@@ -482,7 +494,7 @@ export default {
         geminiKeyConfigured: Boolean(env.GEMINI_API_KEY),
         websocketRoute: "/ws",
         timestamp: new Date().toISOString(),
-      }), { status: 200, headers: corsHeaders(request, env) });
+      }), { status: 200, headers: healthCorsHeaders(request, env) });
     }
     if (url.pathname === "/ws") return handleLiveSocket(request, env);
     return jsonResponse({ error: "Not found." }, request, env, 404);
