@@ -169,9 +169,9 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /Do not immediately ask for the phrase again/);
   assert.match(personality, /Do not mention the failed attempt again unless the user explicitly/);
   assert.match(personality, /A playful reaction is not evidence of identity/);
-  assert.match(personality, /Hahaha! Darling, I was not expecting that!/);
-  assert.match(personality, /Oh, really\?! Wait, tell me more!/);
-  assert.match(personality, /Aha! Caught you!/);
+  assert.match(personality, /Darling, hahaha! I was not expecting that!/);
+  assert.match(personality, /Darling, oh, really\?! Wait, tell me more!/);
+  assert.match(personality, /Darling, aha! Caught you!/);
   assert.match(personality, /Never add textual stage directions, bracketed acting notes, SSML/);
   assert.match(personality, /soften the voice, lower the energy/);
   assert.match(personality, /support_needs_selection/);
