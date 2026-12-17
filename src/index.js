@@ -333,34 +333,63 @@ async function handleLiveSocket(request, env) {
     }
   });
 
-  upstreamSocket.addEventListener("message", (event) => {
+  upstreamSocket.addEventListener("message", async (event) => {
     if (closed) return;
-    let message;
-    if (typeof event.data === "string") {
-      try { message = JSON.parse(event.data); }
-      catch { /* Forward non-JSON text unchanged. */ }
+
+    // Gemini Live may deliver JSON WebSocket frames as text or binary data.
+    // Decode both forms before inspecting setupComplete/error, while still
+    // forwarding the original frame unchanged to the client.
+    let messageText = null;
+    try {
+      if (typeof event.data === "string") {
+        messageText = event.data;
+      } else if (event.data instanceof ArrayBuffer) {
+        messageText = new TextDecoder().decode(event.data);
+      } else if (ArrayBuffer.isView(event.data)) {
+        messageText = new TextDecoder().decode(
+          new Uint8Array(event.data.buffer, event.data.byteOffset, event.data.byteLength)
+        );
+      } else if (typeof Blob !== "undefined" && event.data instanceof Blob) {
+        messageText = await event.data.text();
+      }
+    } catch (error) {
+      logUpstreamFailure("upstream_message_decode", error);
     }
+
+    let message;
+    if (messageText !== null) {
+      try { message = JSON.parse(messageText); }
+      catch { /* Forward non-JSON frames unchanged. */ }
+    }
+
     if (!setupReady && setupDiagnosticCount < 3) {
       setupDiagnosticCount += 1;
-      logGeminiSetupEvent(event, message, setupDiagnosticCount);
+      logGeminiSetupEvent(
+        { data: messageText ?? event.data },
+        message,
+        setupDiagnosticCount
+      );
     }
-    if (typeof event.data === "string") {
-      if (message?.setupComplete) {
-        setupReady = true;
-        clearTimeout(setupTimer);
-      }
-      if (message?.error) {
-        try { serverSocket.send(event.data); } catch { /* Client may be disconnected. */ }
-        closeBoth(1011, "The AI service returned an error.");
-        return;
-      }
+
+    if (message?.setupComplete) {
+      setupReady = true;
+      clearTimeout(setupTimer);
+      console.info("[DRUKMA] Gemini setupComplete received; client queue released.");
     }
+
+    if (message?.error) {
+      try { serverSocket.send(event.data); } catch { /* Client may be disconnected. */ }
+      closeBoth(1011, "The AI service returned an error.");
+      return;
+    }
+
     try { serverSocket.send(event.data); }
     catch (error) {
       logUpstreamFailure("upstream_response_forward", error);
       closeBoth(1011, "Could not forward AI response.");
       return;
     }
+
     if (setupReady) flushQueue();
   });
 
