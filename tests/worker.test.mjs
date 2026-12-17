@@ -154,7 +154,13 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   const setupFrame = JSON.parse(upstream.sent[0]);
   assert.equal(setupFrame.setup.model, "models/gemini-4-live");
   assert.deepEqual(setupFrame.setup.generationConfig.responseModalities, ["AUDIO"]);
-  assert.match(setupFrame.setup.systemInstruction.parts[0].text, /You are DRUKMA/);
+  const personality = setupFrame.setup.systemInstruction.parts[0].text;
+  assert.match(personality, /You are DRUKMA/);
+  assert.match(personality, /exact phrase “My Ashna”/);
+  assert.match(personality, /I'm your developer/);
+  assert.match(personality, /never become another user's girlfriend/);
+  assert.match(personality, /friendly, respectful, approachable, conversational, playful/);
+  assert.doesNotMatch(personality, /trusted speaker-verification system/);
   assert.equal(setupFrame.setup.tools, undefined);
   assert.deepEqual(setupFrame.setup.sessionResumption, { handle: "resume-handle-1" });
   assert.equal(setupFrame.setup.contextWindowCompression.triggerTokens, 100000);
