@@ -1,0 +1,30 @@
+name: DRUKMA integrated project validation
+
+on:
+  push:
+    branches:
+      - feature/drukma-full-personality-test
+  pull_request:
+    branches:
+      - feature/drukma-full-personality-test
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+      - name: Install Worker tooling
+        run: npm ci --no-audit --no-fund
+      - name: Run frontend and Worker regression tests
+        run: npm test
+      - name: Bundle test Worker without deploying
+        run: npm run dry-run:test
