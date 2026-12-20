@@ -3,9 +3,11 @@ name: DRUKMA integrated project validation
 on:
   push:
     branches:
+      - main
       - feature/drukma-full-personality-test
   pull_request:
     branches:
+      - main
       - feature/drukma-full-personality-test
   workflow_dispatch:
 
@@ -16,7 +18,7 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out test branch
+      - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
