@@ -5,22 +5,24 @@ All architecture and implementation notes below are based on the current reposit
 -->
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-hero-final.webp">
-    <img src="assets/drukma-hero-final.webp" alt="DRUKMA — Bhutan-inspired digital companion project hero artwork" width="100%">
-  </a>
+  <img src="assets/drukma-hero-final.webp" alt="DRUKMA — Bhutan-inspired digital companion project hero artwork" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-hero-final.webp">Open the hosted hero image</a>
+  <img src="assets/editorial-divider.svg" alt="" width="100%">
 </p>
+
+<p align="center"><sub>THE CRIMSON SANCTUARY · A REAL-TIME VOICE COMPANION</sub></p>
 
 <h1 align="center">DRUKMA</h1>
 <p align="center"><strong>Your AI. Your World. Your Command.</strong></p>
 <p align="center">A voice-first AI companion inspired by the spirit of Bhutan.</p>
 
 <p align="center">
-  <a href="https://rjr12-blip.github.io/drukma-ai/"><strong>OPEN THE LIVE DRUKMA EXPERIENCE</strong></a>
+  <a href="https://rjr12-blip.github.io/drukma-ai/"><strong>↗ OPEN THE LIVE DRUKMA EXPERIENCE</strong></a>
 </p>
+
+<p align="center"><sub>VOICE · PRESENCE · CONVERSATION</sub></p>
 
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-ES%20Modules-f0db4f?logo=javascript&logoColor=222">
@@ -84,6 +86,8 @@ The following is the uploaded, compressed demonstration recording from the DRUKM
 <p align="center">
   <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4"><strong>▶ Watch or download the DRUKMA demonstration (MP4)</strong></a>
 </p>
+
+<p align="center"><img src="assets/editorial-divider.svg" alt="" width="100%"></p>
 
 ## 04 · How the system fits together
 
@@ -231,6 +235,8 @@ drukma-ai/
 ```
 
 **A quick distinction:** `index.html` is the website. `src/index.js` is the backend Worker. They are deployed separately. GitHub Pages can host the static website, but it does not run the Worker.
+
+<p align="center"><img src="assets/editorial-divider.svg" alt="" width="100%"></p>
 
 ## 07 · Run the project locally
 
