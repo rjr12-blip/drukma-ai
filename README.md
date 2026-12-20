@@ -5,7 +5,7 @@ All architecture and implementation notes below are based on the current reposit
 -->
 
 <p align="center">
-  <img src="assets/drukma-hero-final.webp" alt="DRUKMA — Bhutan-inspired digital companion project hero artwork" width="100%">
+  <img src="assets/drukma-hero-poster.jpg" alt="DRUKMA — illustrated brand poster featuring the AI companion, Bhutanese Himalayan setting and voice-first identity" width="60%">
 </p>
 
 <p align="center">
@@ -15,7 +15,6 @@ All architecture and implementation notes below are based on the current reposit
 <p align="center"><sub>THE CRIMSON SANCTUARY · A REAL-TIME VOICE COMPANION</sub></p>
 
 <h1 align="center">DRUKMA</h1>
-<p align="center"><strong>Your AI. Your World. Your Command.</strong></p>
 <p align="center">A voice-first AI companion inspired by the spirit of Bhutan.</p>
 
 <p align="center">
@@ -48,27 +47,27 @@ The goal is to make real-time voice interaction feel approachable while keeping 
 
 ## 02 · Experience the interface
 
-The repository includes the companion artwork and interface-state visuals shown below. These images illustrate the product experience; they are not substitutes for a live end-to-end test.
+The repository includes supporting artwork used by the application. The portraits and sanctuary scenes establish DRUKMA's visual identity; the listening and speaking graphics represent voice-state atmospheres. These are artwork assets, not literal screenshots of the rendered interface, and they are not substitutes for a live end-to-end test.
 
 <table>
   <tr>
     <td width="50%">
       <img src="assets/companion-portrait.webp" alt="DRUKMA companion portrait" width="100%">
-      <p align="center"><strong>The companion</strong><br><sub>DRUKMA's visual identity</sub></p>
+      <p align="center"><strong>Companion portrait</strong><br><sub>Character artwork</sub></p>
     </td>
     <td width="50%">
       <img src="assets/companion-scene.webp" alt="DRUKMA companion scene" width="100%">
-      <p align="center"><strong>The experience</strong><br><sub>Bhutan-inspired atmosphere</sub></p>
+      <p align="center"><strong>Sanctuary scene</strong><br><sub>Bhutan-inspired environment</sub></p>
     </td>
   </tr>
   <tr>
     <td>
       <img src="assets/listening.webp" alt="DRUKMA listening visual state" width="100%">
-      <p align="center"><strong>Listening</strong><br><sub>Voice input state</sub></p>
+      <p align="center"><strong>Listening atmosphere</strong><br><sub>Voice-input state artwork</sub></p>
     </td>
     <td>
       <img src="assets/speaking.webp" alt="DRUKMA speaking visual state" width="100%">
-      <p align="center"><strong>Speaking</strong><br><sub>Spoken response state</sub></p>
+      <p align="center"><strong>Speaking atmosphere</strong><br><sub>Spoken-response state artwork</sub></p>
     </td>
   </tr>
 </table>
@@ -210,6 +209,9 @@ drukma-ai/
 ├── assets/
 │   ├── companion-portrait.webp
 │   ├── companion-scene.webp
+│   ├── drukma-demo-720p.mp4
+│   ├── drukma-hero-poster.jpg
+│   ├── editorial-divider.svg
 │   ├── environment.webp
 │   ├── listening.webp
 │   ├── night-sanctuary.webp
