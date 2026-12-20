@@ -46,7 +46,7 @@ The goal is to make real-time voice interaction feel approachable while keeping 
 
 ## 02 · Experience the interface
 
-The repository already includes the visual assets used by the application. The images below illustrate the interface states; they are not substitutes for a live end-to-end test.
+The repository includes the companion artwork and interface-state visuals shown below. These images illustrate the product experience; they are not substitutes for a live end-to-end test.
 
 <table>
   <tr>
@@ -177,7 +177,7 @@ flowchart TD
 
 DRUKMA's identity and conversational boundaries are defined in a system instruction in the Worker. The instruction guides the model's behaviour; it does **not** mean the underlying model was trained or fine-tuned by this project. The current implementation does not provide a separate persistent user-memory database.
 
-## 04 · Technology, explained
+## 05 · Technology, explained
 
 | Technology | What it does in DRUKMA |
 |---|---|
@@ -193,7 +193,7 @@ DRUKMA's identity and conversational boundaries are defined in a system instruct
 | Node.js test runner | Runs frontend and Worker regression tests. |
 | Wrangler | Develops, bundles and deploys the Cloudflare Worker. |
 
-## 05 · Repository map
+## 06 · Repository map
 
 ```text
 drukma-ai/
@@ -232,7 +232,7 @@ drukma-ai/
 
 **A quick distinction:** `index.html` is the website. `src/index.js` is the backend Worker. They are deployed separately. GitHub Pages can host the static website, but it does not run the Worker.
 
-## 06 · Run the project locally
+## 07 · Run the project locally
 
 ### Requirements
 
@@ -306,7 +306,7 @@ The browser origin must match an entry in `ALLOWED_ORIGINS`. If you use a differ
 
 Use a secure browser context. Localhost is treated as a secure context by modern browsers. Grant microphone permission when prompted. If permission is denied, check the browser's site permissions and the device's microphone permission.
 
-## 07 · Configure and deploy the Worker
+## 08 · Configure and deploy the Worker
 
 The Worker configuration is in `wrangler.jsonc`:
 
@@ -348,7 +348,7 @@ npm run deploy:test
 
 The deploy command targets the **test Worker** named in `wrangler.jsonc`. Review the target before deploying. It does not deploy the static frontend.
 
-## 08 · Tests and continuous integration
+## 09 · Tests and continuous integration
 
 The project includes:
 
@@ -360,7 +360,7 @@ The workflow uses Node.js 22.19.0, installs dependencies with `npm ci`, runs `np
 
 **What these tests do not prove:** the tests mock upstream Gemini behaviour. They do not replace a live provider test, a real microphone/speaker test on Android, or a test of the deployed Cloudflare environment.
 
-## 09 · Security, privacy and known limits
+## 10 · Security, privacy and known limits
 
 This section is deliberately direct. A public repository should make its boundaries clear.
 
@@ -376,7 +376,7 @@ This section is deliberately direct. A public repository should make its boundar
 
 Do not commit API keys, Cloudflare tokens, personal credentials, or private environment files. If a secret is accidentally committed, rotate it; deleting it from the latest file does not make the exposed credential safe again.
 
-## 10 · Roadmap
+## 11 · Roadmap
 
 The following are improvement directions, not claims that they are already implemented:
 
@@ -387,7 +387,7 @@ The following are improvement directions, not claims that they are already imple
 - More extensive real-device testing and operational monitoring.
 - Accessibility and reduced-motion refinements.
 
-## 11 · Project identity and credits
+## 12 · Project identity and credits
 
 DRUKMA takes inspiration from Bhutan's Druk identity and the project's Bhutanese roots. The visual language combines a dark sanctuary-like interface with crimson, warm highlights and jade accents.
 
@@ -396,7 +396,7 @@ The companion personality is configured through a system instruction in the Work
 **Created by:** Rajan Subba  
 **Repository:** [rjr12-blip/drukma-ai](https://github.com/rjr12-blip/drukma-ai)
 
-## 12 · License
+## 13 · License
 
 No `LICENSE` file was present in the repository when this README was prepared. Until a license is added, others should not assume they have permission to reuse, modify, distribute or commercially exploit this code. Add a license file if you intend to grant those rights.
 
