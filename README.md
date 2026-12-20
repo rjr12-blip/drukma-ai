@@ -5,7 +5,7 @@ All architecture and implementation notes below are based on the current reposit
 -->
 
 <p align="center">
-  <img src="assets/drukma-hero-poster.jpg" alt="DRUKMA — illustrated brand poster featuring the AI companion, Bhutanese Himalayan setting and voice-first identity" width="60%">
+  <img src="assets/drukma-hero-poster.jpg" alt="DRUKMA — illustrated brand poster featuring the AI companion, Bhutanese Himalayan setting and voice-first identity" width="100%">
 </p>
 
 <p align="center">
