@@ -5,7 +5,13 @@ All architecture and implementation notes below are based on the current reposit
 -->
 
 <p align="center">
-  <img src="assets/companion-scene.webp" alt="DRUKMA — a Bhutan-inspired digital companion" width="100%">
+  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-hero-final.webp">
+    <img src="assets/drukma-hero-final.webp" alt="DRUKMA — Bhutan-inspired digital companion project hero artwork" width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-hero-final.webp">Open the hosted hero image</a>
 </p>
 
 <h1 align="center">DRUKMA</h1>
@@ -13,9 +19,7 @@ All architecture and implementation notes below are based on the current reposit
 <p align="center">A voice-first AI companion inspired by the spirit of Bhutan.</p>
 
 <p align="center">
-  <a href="https://rjr12-blip.github.io/drukma-ai/"><strong>Open the DRUKMA web app</strong></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/rjr12-blip/drukma-ai">Source code</a>
+  <a href="https://rjr12-blip.github.io/drukma-ai/"><strong>OPEN THE LIVE DRUKMA EXPERIENCE</strong></a>
 </p>
 
 <p align="center">
@@ -67,9 +71,21 @@ The repository already includes the visual assets used by the application. The i
   </tr>
 </table>
 
-A screen recording can be added here as a hosted demonstration once a stable public video URL is available. The original recording is not embedded as an external link because no permanent public video URL has been verified.
+## 03 · Watch DRUKMA in action
 
-## 03 · How the system fits together
+The following is the uploaded, compressed demonstration recording from the DRUKMA interface.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4">
+    <img src="assets/companion-scene.webp" alt="Open the DRUKMA demonstration video" width="78%">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4"><strong>▶ Watch or download the DRUKMA demonstration (MP4)</strong></a>
+</p>
+
+## 04 · How the system fits together
 
 A useful way to understand DRUKMA is to follow one request from the phone to the AI service and back.
 
