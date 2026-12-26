@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">The Crimson Sanctuary</title>
+<desc id="desc">A cinematic vector interpretation of a Bhutanese Himalayan sanctuary at dusk, with layered mountains, a glowing dzong, crimson foliage and a river of warm light.</desc>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0.9" y2="1"><stop stop-color="#100d19"/><stop offset=".48" stop-color="#42152c"/><stop offset="1" stop-color="#a44332"/></linearGradient>
+  <linearGradient id="peak" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f7d9bd"/><stop offset=".3" stop-color="#8e778d"/><stop offset="1" stop-color="#252337"/></linearGradient>
+  <linearGradient id="river" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#7a2b37"/><stop offset=".5" stop-color="#e7a34d"/><stop offset="1" stop-color="#5c2839"/></linearGradient>
+  <linearGradient id="dzong" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0d4"/><stop offset="1" stop-color="#b77b59"/></linearGradient>
+  <linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2bd67"/><stop offset="1" stop-color="#762b35"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffca78" stop-opacity=".58"/><stop offset="1" stop-color="#ffca78" stop-opacity="0"/></radialGradient>
+  <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#090a12" stop-opacity=".62"/><stop offset=".55" stop-color="#090a12" stop-opacity=".05"/><stop offset="1" stop-color="#090a12" stop-opacity=".16"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1170" cy="320" r="360" fill="url(#glow)"/>
+<g fill="#f5c98d" opacity=".55">
+  <circle cx="190" cy="150" r="2"/><circle cx="300" cy="230" r="1.8"/><circle cx="510" cy="118" r="1.5"/><circle cx="760" cy="180" r="2"/><circle cx="940" cy="104" r="1.6"/><circle cx="1370" cy="160" r="2"/><circle cx="1480" cy="260" r="1.5"/>
+</g>
+<path d="M0 490 145 360 250 435 410 260 530 400 690 220 820 385 980 175 1120 365 1280 210 1435 400 1600 270V900H0Z" fill="url(#peak)" opacity=".78"/>
+<path d="m310 376 100-116 80 96-55-22-27 19-32-12-31 25Z M600 340l90-120 82 165-70-39-34 16-28-15-25 10Z M875 298l105-123 95 190-78-42-43 19-37-20-29 10Z M1190 340l90-130 100 190-70-40-40 18-35-16-30 8Z" fill="#f8e6d4" opacity=".78"/>
+<path d="M0 520 160 435 300 510 465 390 610 520 780 380 950 515 1110 390 1270 510 1450 400 1600 500V900H0Z" fill="#272337"/>
+<path d="M0 585 190 500 360 575 520 485 690 610 870 475 1030 600 1210 470 1390 590 1600 495V900H0Z" fill="#171a27"/>
+<path d="M0 690 230 600 410 685 620 585 820 710 1010 590 1200 690 1410 575 1600 660V900H0Z" fill="#11151f"/>
+<path d="M0 0H1600V900H0Z" fill="url(#shade)"/>
+<ellipse cx="1170" cy="580" rx="430" ry="250" fill="url(#glow)"/>
+<!-- Sanctuary walls -->
+<g stroke="#6b3940" stroke-width="5" stroke-linejoin="round">
+  <path d="M920 545 1135 430 1435 520 1435 720 920 720Z" fill="url(#dzong)"/>
+  <path d="M1000 485 1165 365 1360 455 1360 535 1000 565Z" fill="#d9a77f"/>
+  <path d="M965 540 1165 420 1405 505 1405 555 965 590Z" fill="url(#roof)"/>
+  <path d="M1085 405 1165 340 1255 400 1255 438 1085 460Z" fill="url(#dzong)"/>
+  <path d="M1060 402 1165 320 1280 400 1260 413 1165 355 1080 420Z" fill="url(#roof)"/>
+  <path d="M1120 335 1165 280 1210 335Z" fill="#e9b45f"/>
+  <path d="M1165 280V235" fill="none" stroke="#e9b45f" stroke-width="8"/>
+  <path d="M1145 245H1185" stroke="#e9b45f" stroke-width="6"/>
+</g>
+<g fill="#452c38" stroke="#7d4c4c" stroke-width="3">
+  <path d="M1010 570h42v68h-42z M1080 550h42v70h-42z M1160 560h44v75h-44z M1240 555h44v75h-44z M1320 575h42v65h-42z"/>
+  <path d="M1125 465h34v45h-34z M1180 455h34v45h-34z M1235 465h34v45h-34z"/>
+</g>
+<g fill="#ffc46d">
+  <rect x="1022" y="584" width="18" height="36" rx="8"/><rect x="1092" y="565" width="18" height="38" rx="8"/><rect x="1173" y="575" width="18" height="42" rx="8"/><rect x="1253" y="570" width="18" height="42" rx="8"/><rect x="1332" y="588" width="18" height="34" rx="8"/>
+  <rect x="1134" y="475" width="15" height="25" rx="7"/><rect x="1189" y="465" width="15" height="25" rx="7"/><rect x="1244" y="475" width="15" height="25" rx="7"/>
+</g>
+<!-- Foreground valley and river -->
+<path d="M0 760Q250 675 470 740T880 748T1240 700T1600 730V900H0Z" fill="#0c111b"/>
+<path d="M0 830Q260 755 480 820T900 805T1240 785T1600 825" fill="none" stroke="url(#river)" stroke-width="42" opacity=".85"/>
+<path d="M0 830Q260 755 480 820T900 805T1240 785T1600 825" fill="none" stroke="#f4b75e" stroke-width="4" opacity=".72"/>
+<g fill="#d44d52" opacity=".88">
+  <circle cx="70" cy="710" r="55"/><circle cx="135" cy="680" r="42"/><circle cx="210" cy="725" r="64"/><circle cx="1510" cy="690" r="65"/><circle cx="1435" cy="720" r="48"/>
+</g>
+<g fill="#111a20">
+  <path d="M0 630q70-100 140 0v140H0z M90 610q70-100 140 0v130H90z M1390 610q70-100 140 0v150h-140z M1480 590q60-90 120 0v150h-120z"/>
+</g>
+<g stroke="#e8a34d" stroke-width="3" fill="none" opacity=".82">
+  <path d="M0 210Q260 90 520 210T1040 190T1600 150"/>
+  <path d="M0 245Q260 125 520 245T1040 225T1600 185" opacity=".42"/>
+</g>
+<rect x="1" y="1" width="1598" height="898" rx="24" fill="none" stroke="#d69b58" stroke-opacity=".32" stroke-width="2"/>
+</svg>
