@@ -8,7 +8,7 @@
 
 **A voice-first AI companion inspired by the spirit of Bhutan.**
 
-[**Explore the DRUKMA experience**](https://rjr12-blip.github.io/drukma-ai/) · [Watch the product demonstration](assets/drukma-demo-720p.mp4) · [Developer guide](docs/DEVELOPMENT.md)
+[**Explore the DRUKMA experience**](https://rjr12-blip.github.io/drukma-ai/) · [Watch the product demonstration](https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4) · [Developer guide](docs/DEVELOPMENT.md)
 
 > **THE CRIMSON SANCTUARY**  
 > Voice · Presence · Conversation
