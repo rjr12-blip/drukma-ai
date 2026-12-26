@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">DRUKMA demonstration poster</title>
+<desc id="desc">A dark crimson cinematic video poster with layered Himalayan silhouettes, a glowing sanctuary and a central play symbol.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#100d19"/><stop offset=".55" stop-color="#42172d"/><stop offset="1" stop-color="#111821"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0a3"/><stop offset="1" stop-color="#d36c4d"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#e8a34d" stop-opacity=".55"/><stop offset="1" stop-color="#e8a34d" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="675" rx="24" fill="url(#bg)"/>
+<circle cx="865" cy="305" r="310" fill="url(#halo)"/>
+<path d="M0 420 150 280 280 390 430 215 560 390 700 200 840 390 1000 245 1200 390V675H0Z" fill="#29253a"/>
+<path d="M0 500 170 395 330 485 490 370 650 500 810 360 980 495 1110 390 1200 450V675H0Z" fill="#151b27"/>
+<path d="M690 410 850 320 1035 390 1035 515 690 515Z" fill="#d7a47d" stroke="#633946" stroke-width="5"/>
+<path d="m675 400 175-120 195 100-20 25-175-80-160 100Z" fill="url(#gold)" stroke="#633946" stroke-width="5"/>
+<path d="M810 320 850 260 890 320Z" fill="#f2c879"/>
+<g fill="#ffc978"><rect x="735" y="430" width="22" height="48" rx="10"/><rect x="795" y="410" width="22" height="48" rx="10"/><rect x="875" y="410" width="22" height="48" rx="10"/><rect x="950" y="430" width="22" height="48" rx="10"/></g>
+<path d="M0 590Q250 520 450 590T850 580T1200 585" fill="none" stroke="#d88a4e" stroke-width="8" opacity=".6"/>
+<circle cx="600" cy="337" r="78" fill="#11121b" fill-opacity=".78" stroke="#f0bd72" stroke-width="3"/>
+<path d="m580 294 72 43-72 43Z" fill="url(#gold)"/>
+<rect x="1" y="1" width="1198" height="673" rx="23" fill="none" stroke="#d69b58" stroke-opacity=".38" stroke-width="2"/>
+</svg>
