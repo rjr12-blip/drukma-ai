@@ -2,16 +2,25 @@
 
 ![DRUKMA voice companion mark: microphone, sound waves and conversation bubble](assets/drukma-mark.svg)
 
-# DRUKMA
+<p align="center"><strong>THE CRIMSON SANCTUARY &nbsp;·&nbsp; A BHUTAN-INSPIRED AI COMPANION</strong></p>
 
-### Your AI. Your world. Your command.
+<h1 align="center">DRUKMA</h1>
 
-**A voice-first AI companion inspired by the spirit of Bhutan.**
+<p align="center"><em>Your AI. Your world. Your command.</em></p>
 
-[**Explore the DRUKMA experience**](https://rjr12-blip.github.io/drukma-ai/) · [Watch the product demonstration](https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4) · [Developer guide](docs/DEVELOPMENT.md)
+<p align="center">━━━━━━━━━━━━━━━━━━━━ ✦ ━━━━━━━━━━━━━━━━━━━━</p>
 
-> **THE CRIMSON SANCTUARY**  
-> Voice · Presence · Conversation
+<p align="center"><strong>More than a conversation. A presence you can speak with.</strong></p>
+
+<p align="center">A voice-first AI companion shaped around natural conversation, thoughtful responses and a world inspired by the spirit of Bhutan.</p>
+
+<p align="center"><em>Speak freely. Listen closely. Let the conversation flow.</em></p>
+
+<p align="center">◈ &nbsp; REAL-TIME VOICE &nbsp;&nbsp; · &nbsp;&nbsp; ◈ &nbsp; NATURAL CONVERSATION &nbsp;&nbsp; · &nbsp;&nbsp; ◈ &nbsp; MOBILE-FIRST</p>
+
+<p align="center">[**ENTER THE EXPERIENCE ↗**](https://rjr12-blip.github.io/drukma-ai/) &nbsp; · &nbsp; [**WATCH THE DEMO**](https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4) &nbsp; · &nbsp; [**DEVELOPER GUIDE**](docs/DEVELOPMENT.md)</p>
+
+<p align="center"><sub>VOICE · PRESENCE · CONNECTION</sub></p>
 
 ---
 
