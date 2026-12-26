@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+<title id="title">DRUKMA emblem</title>
+<desc id="desc">An abstract crimson and gold Himalayan-inspired sanctuary emblem.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5c77b"/><stop offset=".52" stop-color="#d56b4c"/><stop offset="1" stop-color="#8d2944"/></linearGradient></defs>
+<rect x="8" y="8" width="224" height="224" rx="52" fill="#11121b" stroke="#8f4a45" stroke-width="2"/>
+<path d="M120 36 139 77 184 83 152 115 160 161 120 140 80 161 88 115 56 83 101 77Z" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+<path d="M66 178 120 105 174 178" fill="none" stroke="#f1c37a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M88 178V148h64v30M105 178v-18h30v18" fill="none" stroke="#d87555" stroke-width="6" stroke-linejoin="round"/>
+<circle cx="120" cy="93" r="7" fill="#f5d69c"/>
+</svg>
