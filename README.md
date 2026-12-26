@@ -47,9 +47,11 @@ The artwork below presents DRUKMA's visual direction and companion concept. Thes
 
 Additional atmosphere studies: [Night sanctuary](assets/night-sanctuary.webp) · [Quiet valley](assets/quiet-valley.webp) · [Environment study](assets/environment.webp)
 
+![Crimson and amber editorial divider](assets/section-divider.svg)
+
 ## See the experience
 
-[![DRUKMA demonstration video poster — select to open the MP4](assets/companion-scene.webp)](assets/drukma-demo-720p.mp4)
+[![DRUKMA demonstration video poster — select to open the MP4](assets/demo-poster.svg)](assets/drukma-demo-720p.mp4)
 
 **[▶ Watch the DRUKMA demonstration](assets/drukma-demo-720p.mp4)**
 
