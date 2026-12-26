@@ -79,7 +79,7 @@ A deliberately small stack, with clear responsibilities.
 
 ~~~mermaid
 flowchart LR
-    A["Browser experience<br/>index.html"] <-->|"WebSocket · /ws"| B["Cloudflare Worker<br/>src/index.js"]
+    A["Browser experience\nindex.html"] <-->|"WebSocket · /ws"| B["Cloudflare Worker\nsrc/index.js"]
     B <-->|"Live session"| C["Gemini Live API"]
     A --> D["Microphone · Web Audio · Speaker"]
 ~~~
