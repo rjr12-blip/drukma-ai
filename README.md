@@ -1,6 +1,6 @@
 ![The Crimson Sanctuary — a Bhutan-inspired Himalayan nightscape](assets/drukma-hero.svg)
 
-![DRUKMA emblem](assets/drukma-mark.svg)
+![DRUKMA voice companion mark: microphone, sound waves and conversation bubble](assets/drukma-mark.svg)
 
 # DRUKMA
 
@@ -51,11 +51,11 @@ Additional atmosphere studies: [Night sanctuary](assets/night-sanctuary.webp) ·
 
 ## See the experience
 
-[![DRUKMA demonstration video poster — select to open the MP4](assets/demo-poster.svg)](assets/drukma-demo-720p.mp4)
+[![DRUKMA demonstration video poster — select to play the original recording](assets/demo-poster.svg)](https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4)
 
-**[▶ Watch the DRUKMA demonstration](assets/drukma-demo-720p.mp4)**
+**[▶ PLAY THE DRUKMA DEMONSTRATION — MP4]( https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4 )**
 
-The video is provided as a direct MP4 asset in this repository. GitHub README does not provide a dependable inline video player, so the poster above links to the recording.
+The original 720p MP4 is stored at `assets/drukma-demo-720p.mp4` in this repository. The poster is only a clickable cover image; it is not a substitute for the recording. GitHub does not provide a dependable inline video player inside README files, so selecting the poster or the play link opens the actual MP4 file. If the GitHub app previews it as a download, open the link in your phone's browser or video player.
 
 ## Designed around voice
 
