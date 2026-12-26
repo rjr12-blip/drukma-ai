@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://rjr12-blip.github.io/drukma-ai/"><img src="https://img.shields.io/badge/ENTER_THE_EXPERIENCE- E8A33D?style=for-the-badge&labelColor=17131D" alt="Enter the DRUKMA experience"></a>
+  <a href="https://rjr12-blip.github.io/drukma-ai/"><img src="https://img.shields.io/badge/ENTER_THE_EXPERIENCE-E8A33D?style=for-the-badge&labelColor=17131D" alt="Enter the DRUKMA experience"></a>
   &nbsp;
   <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4"><img src="https://img.shields.io/badge/WATCH_THE_DEMO-3DD6B5?style=for-the-badge&labelColor=17131D" alt="Watch the DRUKMA demo"></a>
   &nbsp;
