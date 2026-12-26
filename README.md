@@ -1,8 +1,6 @@
 ![The Crimson Sanctuary — a Bhutan-inspired Himalayan nightscape](assets/drukma-hero.svg)
 
-<p align="center">
-  <img src="assets/drukma-mark.svg" alt="DRUKMA emblem" width="84">
-</p>
+![DRUKMA emblem](assets/drukma-mark.svg)
 
 # DRUKMA
 
