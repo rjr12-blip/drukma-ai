@@ -1,40 +1,36 @@
 ![The Crimson Sanctuary — a Bhutan-inspired Himalayan nightscape](assets/drukma-hero.svg)
 
-![DRUKMA voice companion mark: microphone, sound waves and conversation bubble](assets/drukma-mark.svg)
+<p align="center">
+  <img src="assets/drukma-wordmark.svg" alt="DRUKMA — Your AI. Your world. Your command. A voice-first companion, inspired by Bhutan." width="100%">
+</p>
 
-<p align="center"><strong>THE CRIMSON SANCTUARY &nbsp;·&nbsp; A BHUTAN-INSPIRED AI COMPANION</strong></p>
+<p align="center">
+  <a href="https://rjr12-blip.github.io/drukma-ai/"><img src="https://img.shields.io/badge/ENTER_THE_EXPERIENCE- E8A33D?style=for-the-badge&labelColor=17131D" alt="Enter the DRUKMA experience"></a>
+  &nbsp;
+  <a href="https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4"><img src="https://img.shields.io/badge/WATCH_THE_DEMO-3DD6B5?style=for-the-badge&labelColor=17131D" alt="Watch the DRUKMA demo"></a>
+  &nbsp;
+  <a href="docs/DEVELOPMENT.md"><img src="https://img.shields.io/badge/DEVELOPER_GUIDE-6B6478?style=for-the-badge&labelColor=17131D" alt="Read the developer guide"></a>
+</p>
 
-<h1 align="center">DRUKMA</h1>
+<p align="center"><em>Some conversations are not meant to stay on a screen.</em></p>
 
-<p align="center"><em>Your AI. Your world. Your command.</em></p>
-
-<p align="center">━━━━━━━━━━━━━━━━━━━━ ✦ ━━━━━━━━━━━━━━━━━━━━</p>
-
-<p align="center"><strong>More than a conversation. A presence you can speak with.</strong></p>
-
-<p align="center">A voice-first AI companion shaped around natural conversation, thoughtful responses and a world inspired by the spirit of Bhutan.</p>
-
-<p align="center"><em>Speak freely. Listen closely. Let the conversation flow.</em></p>
-
-<p align="center">◈ &nbsp; REAL-TIME VOICE &nbsp;&nbsp; · &nbsp;&nbsp; ◈ &nbsp; NATURAL CONVERSATION &nbsp;&nbsp; · &nbsp;&nbsp; ◈ &nbsp; MOBILE-FIRST</p>
-
-<p align="center">[**ENTER THE EXPERIENCE ↗**](https://rjr12-blip.github.io/drukma-ai/) &nbsp; · &nbsp; [**WATCH THE DEMO**](https://raw.githubusercontent.com/rjr12-blip/drukma-ai/main/assets/drukma-demo-720p.mp4) &nbsp; · &nbsp; [**DEVELOPER GUIDE**](docs/DEVELOPMENT.md)</p>
-
-<p align="center"><sub>VOICE · PRESENCE · CONNECTION</sub></p>
+<p align="center">✦ &nbsp; REAL-TIME VOICE &nbsp; · &nbsp; NATURAL CONVERSATION &nbsp; · &nbsp; MOBILE-FIRST &nbsp; ✦</p>
 
 ---
 
 ## A different kind of interface
 
-DRUKMA is an experimental AI companion built around **real-time spoken conversation**. Voice is not an afterthought or a small button beside a chat box. It is the centre of the experience: listen, respond, and keep the conversation moving.
+DRUKMA is an experimental AI companion built around **real-time spoken conversation**. Not another chat window with a microphone attached — a voice-led experience designed around the natural rhythm of speaking, listening and responding.
 
-Its visual identity takes inspiration from Bhutanese landscapes and architecture: deep crimson skies, Himalayan silhouettes, warm sanctuary light, and jade accents. The product is designed to feel calm, personal, and immersive without losing sight of the technology underneath.
+Its world draws from the atmosphere of Bhutan: Himalayan silhouettes, crimson dusk, warm sanctuary light and quiet jade details. The technology stays purposeful; the experience stays human.
 
-The project has two connected parts:
+> *A conversation should feel like a meeting place — not a sequence of commands.*
 
-| The experience | The voice gateway |
-|---|---|
-| A mobile-first browser interface built with HTML, CSS and JavaScript. | A Cloudflare Worker that brokers the browser's WebSocket connection to Gemini Live. |
+At its heart are two connected parts:
+
+| **THE EXPERIENCE** | **THE VOICE GATEWAY** |
+|:--|:--|
+| A mobile-first browser interface, built with HTML, CSS and JavaScript. | A Cloudflare Worker that brokers the browser's WebSocket connection to Gemini Live. |
 | Handles the interface, microphone capture, audio processing and playback. | Protects the provider credential and relays live conversation events. |
 
 ## Inside the sanctuary
