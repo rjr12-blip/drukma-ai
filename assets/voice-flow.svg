@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="330" viewBox="0 0 1400 330" role="img" aria-labelledby="title desc">
+<title id="title">DRUKMA voice pipeline</title>
+<desc id="desc">Four connected stages: microphone input, browser audio, secure Worker gateway and spoken AI response.</desc>
+<defs>
+  <linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#d34c56"/><stop offset=".52" stop-color="#e8a34d"/><stop offset="1" stop-color="#3dd6b5"/></linearGradient>
+  <linearGradient id="node" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#321923"/><stop offset="1" stop-color="#141722"/></linearGradient>
+</defs>
+<rect width="1400" height="330" rx="28" fill="#0d1018"/>
+<path d="M190 165H1210" stroke="url(#line)" stroke-width="5" stroke-linecap="round"/>
+<g fill="url(#node)" stroke="#6b3c46" stroke-width="2">
+  <rect x="65" y="66" width="250" height="198" rx="24"/>
+  <rect x="415" y="66" width="250" height="198" rx="24"/>
+  <rect x="765" y="66" width="250" height="198" rx="24"/>
+  <rect x="1115" y="66" width="220" height="198" rx="24"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="9">
+  <path d="M178 125v44a31 31 0 0 0 62 0v-44a31 31 0 0 0-62 0Z" stroke="#e8a34d"/>
+  <path d="M158 165v8a51 51 0 0 0 102 0v-8M209 224v18M185 242h48" stroke="#e8a34d"/>
+  <path d="M487 145h16l23-23v86l-23-23h-16z" stroke="#d87555"/>
+  <path d="M545 145q28 20 0 40M560 130q49 35 0 70" stroke="#d87555"/>
+  <path d="M839 125h100v80H839zM857 105h64v20M857 205v18h64v-18" stroke="#e8a34d"/>
+  <path d="M864 151h50M864 171h50M864 191h32" stroke="#e8a34d" stroke-width="5"/>
+  <path d="M1182 147q18-28 36 0t36 0M1182 177q18-28 36 0t36 0M1182 207q18-28 36 0t36 0" stroke="#3dd6b5"/>
+</g>
+<g fill="#e8a34d"><circle cx="350" cy="165" r="7"/><circle cx="700" cy="165" r="7"/><circle cx="1050" cy="165" r="7"/></g>
+</svg>
