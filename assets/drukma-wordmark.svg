@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="520" viewBox="0 0 1600 520" role="img" aria-labelledby="title desc">
+  <title id="title">DRUKMA — Your AI. Your world. Your command.</title>
+  <desc id="desc">An elegant editorial wordmark for DRUKMA, a Bhutan-inspired voice-first AI companion, in warm ivory, ember gold and jade on a deep crimson-black background.</desc>
+  <defs>
+    <linearGradient id="type" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0d8"/>
+      <stop offset=".52" stop-color="#f2d4ad"/>
+      <stop offset="1" stop-color="#e8a34d"/>
+    </linearGradient>
+    <linearGradient id="jade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#72f0ce"/>
+      <stop offset="1" stop-color="#2cae9c"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop offset="0" stop-color="#9b3c48" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#9b3c48" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="520" rx="28" fill="#100d19"/>
+  <ellipse cx="800" cy="225" rx="650" ry="260" fill="url(#halo)"/>
+  <g fill="none" stroke="#e8a34d" stroke-opacity=".24">
+    <path d="M190 190Q420 65 650 190T1110 190T1410 165"/>
+    <path d="M190 215Q420 90 650 215T1110 215T1410 190" stroke="#72f0ce" stroke-opacity=".14"/>
+  </g>
+  <g fill="#e8a34d">
+    <path d="M265 115l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+    <path d="M1335 120l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="405" cy="290" r="2.5"/><circle cx="1195" cy="286" r="2.5"/>
+  </g>
+  <g fill="#72f0ce">
+    <circle cx="335" cy="230" r="2.5"/><circle cx="1265" cy="225" r="2.5"/>
+  </g>
+  <text x="800" y="245" text-anchor="middle" fill="url(#type)" font-family="Georgia, 'Times New Roman', serif" font-size="132" letter-spacing="19">DRUKMA</text>
+  <path d="M480 292H735m130 0h255" stroke="#e8a34d" stroke-opacity=".55" stroke-width="1.4"/>
+  <path d="M800 283l9 9-9 9-9-9z" fill="#e8a34d"/>
+  <text x="800" y="355" text-anchor="middle" fill="#fff0d8" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="34">Your AI. Your world. Your command.</text>
+  <text x="800" y="420" text-anchor="middle" fill="#b9b4bf" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="7">A VOICE-FIRST COMPANION, INSPIRED BY BHUTAN</text>
+  <text x="800" y="466" text-anchor="middle" fill="url(#jade)" font-family="Arial, Helvetica, sans-serif" font-size="13" letter-spacing="5">VOICE  ·  PRESENCE  ·  CONNECTION</text>
+</svg>
