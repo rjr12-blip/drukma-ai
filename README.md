@@ -1,5 +1,3 @@
-![The Crimson Sanctuary — a Bhutan-inspired Himalayan nightscape](assets/drukma-hero.svg)
-
 <p align="center">
   <img src="assets/drukma-wordmark.svg" alt="DRUKMA — Your AI. Your world. Your command. A voice-first companion, inspired by Bhutan." width="100%">
 </p>
