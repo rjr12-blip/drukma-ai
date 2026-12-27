@@ -1,4 +1,5 @@
 <p align="center">
+  <img src="assets/drukma-hero-poster.jpg" alt="DRUKMA — original crimson hero artwork featuring the voice companion" width="100%">
   <img src="assets/drukma-wordmark.svg" alt="DRUKMA — Your AI. Your world. Your command. A voice-first companion, inspired by Bhutan." width="100%">
 </p>
 
