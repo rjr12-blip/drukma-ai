@@ -50,7 +50,7 @@ const context={
   sendLive(v){sentFrames.push(v);}, pcmToBase64(){return 'AA=='},
 };
 vm.createContext(context);
-vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${toolHandler}\n${liveMessage}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn,executeLiveTool,handleLiveToolCall,handleLiveMessage};`,context);
+vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${toolHandler}\n${liveMessage}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn,executeLiveTool,handleLiveToolCall,handleLiveToolCallCancellation,handleLiveMessage};`,context);
 
 const textMessage=context.api.makeTextTurn('Welcome to DRUKMA');
 assert.deepEqual(JSON.parse(JSON.stringify(textMessage)),{clientContent:{turns:[{role:'user',parts:[{text:'Welcome to DRUKMA'}]}],turnComplete:true}});
