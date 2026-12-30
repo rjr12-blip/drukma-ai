@@ -119,11 +119,23 @@ assert.equal(sentFrames[0].realtimeInput.audio.mimeType,'audio/pcm;rate=16000');
 assert.equal(sentFrames[0].realtimeInput.audio.data,'AA==');
 assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnostic_echo',{nonce:'DRUKMA_TEST_01'}))),{status:'ok',echo:'DRUKMA_TEST_01'});
 assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnostic_echo',{nonce:42}))),{error:'Invalid diagnostic arguments.'});
+assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnostic_echo',{nonce:'   '}))),{error:'Invalid diagnostic arguments.'});
+assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnostic_echo',{nonce:'OK',extra:true}))),{error:'Invalid diagnostic arguments.'});
 assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('not_allowed',{}))),{error:'This function is not available.'});
 context.api.handleLiveToolCall({functionCalls:[{id:'call_test_1',name:'diagnostic_echo',args:{nonce:'DRUKMA_TEST_01'}}]});
 assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{functionResponses:[{id:'call_test_1',name:'diagnostic_echo',response:{status:'ok',echo:'DRUKMA_TEST_01'}}]}});
 context.api.handleLiveMessage({toolCall:{functionCalls:[{id:'call_test_2',name:'diagnostic_echo',args:{nonce:'ROUND_TRIP_OK'}}]}});
 assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{functionResponses:[{id:'call_test_2',name:'diagnostic_echo',response:{status:'ok',echo:'ROUND_TRIP_OK'}}]}});
+context.api.handleLiveMessage({toolCall:{functionCalls:[
+  {id:'call_multi_1',name:'diagnostic_echo',args:{nonce:'ONE'}},
+  {id:'call_multi_2',name:'diagnostic_echo',args:{nonce:'TWO'}}
+]}});
+assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{functionResponses:[
+  {id:'call_multi_1',name:'diagnostic_echo',response:{status:'ok',echo:'ONE'}},
+  {id:'call_multi_2',name:'diagnostic_echo',response:{status:'ok',echo:'TWO'}}
+]}});
+assert.equal(context.api.handleLiveToolCallCancellation({ids:['call_pending_1']}),true);
+assert.equal(context.api.handleLiveToolCallCancellation({ids:[null]}),false);
 
 
 
