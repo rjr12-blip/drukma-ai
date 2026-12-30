@@ -36,7 +36,7 @@ class MockWebSocket {
 }
 let liveSocket=null,liveReady=false,connectingSocket=null,openingSocketPromise=null;
 let liveSessionHandle=null,intentionalSocketClose=false,isRecording=false,turnInProgress=false,refreshInProgress=false;
-let resetCount=0,busyValues=[],errors=[],stopCount=0,sentFrames=[];
+let resetCount=0,busyValues=[],errors=[],stopCount=0,sentFrames=[],shouldFailToolResponse=false;
 const context={
   WS_URL:'wss://test.invalid/ws', WebSocket:MockWebSocket,
   setTimeout(fn){const id=++timerId;timers.set(id,fn);return id;},
@@ -47,7 +47,7 @@ const context={
   handleLiveMessage(){},
   resetRecordingUI(){resetCount++;}, setBusy(v){busyValues.push(v);}, showError(v){errors.push(v);},
   stopRecording(){stopCount++;},
-  sendLive(v){sentFrames.push(v);}, pcmToBase64(){return 'AA=='},
+  sendLive(v){if(shouldFailToolResponse)throw new Error('socket closed');sentFrames.push(v);}, pcmToBase64(){return 'AA=='},
 };
 vm.createContext(context);
 vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${toolHandler}\n${liveMessage}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn,executeLiveTool,handleLiveToolCall,handleLiveToolCallCancellation,handleLiveMessage};`,context);
@@ -136,6 +136,20 @@ assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{fu
 ]}});
 assert.equal(context.api.handleLiveToolCallCancellation({ids:['call_pending_1']}),true);
 assert.equal(context.api.handleLiveToolCallCancellation({ids:[null]}),false);
+context.api.handleLiveMessage({toolCallCancellation:{ids:['call_cancelled_1']}});
+const invalidCallSocket={close(code){this.closeCode=code;}};
+context.liveSocket=invalidCallSocket;context.liveReady=true;context.turnInProgress=true;
+context.api.handleLiveToolCall({functionCalls:[{id:'',name:'diagnostic_echo',args:{nonce:'BAD'}}]});
+assert.equal(invalidCallSocket.closeCode,1011,'malformed calls fail closed');
+assert.equal(context.liveSocket,null);
+assert.match(errors.at(-1),/function-call exchange/);
+const sendFailureSocket={close(code){this.closeCode=code;}};
+context.liveSocket=sendFailureSocket;context.liveReady=true;context.turnInProgress=true;
+shouldFailToolResponse=true;
+context.api.handleLiveToolCall({functionCalls:[{id:'call_send_failure',name:'diagnostic_echo',args:{nonce:'SEND_FAIL'}}]});
+shouldFailToolResponse=false;
+assert.equal(sendFailureSocket.closeCode,1011,'failed tool responses close the broken session');
+assert.equal(context.liveSocket,null);
 
 
 
