@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const wrangler = fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8");
 const worker = fs.readFileSync(path.join(root, "src/index.js"), "utf8");
-const expectedOrigin = "https://drukma-ai-live-test.rajensubba559.workers.dev";
+const expectedOrigin = "https://test-live-function-calling-smoke-drukma-ai-live-test.rajensubba559.workers.dev";
 
 test("frontend HTTP and WebSocket endpoints target the active test Worker", () => {
   assert.ok(html.includes(`const API_BASE="${expectedOrigin}";`));
