@@ -20,6 +20,7 @@ const textTurn = extract('function makeTextTurn(', 'async function startWelcomeV
 const open = extract('function openLiveSocket(', 'async function ensureLiveSession(');
 const unexpected = extract('function handleUnexpectedClose(', 'function executeLiveTool(');
 const toolHandler = extract('function executeLiveTool(', 'function handleLiveMessage(');
+const liveMessage = extract('function handleLiveMessage(', 'function base64ToBytes(');
 const pcm = extract('function sendPcmFrame(', 'function appendFallbackPcm(');
 
 const sockets = [];
@@ -49,7 +50,7 @@ const context={
   sendLive(v){sentFrames.push(v);}, pcmToBase64(){return 'AA=='},
 };
 vm.createContext(context);
-vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${toolHandler}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn,executeLiveTool,handleLiveToolCall};`,context);
+vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${toolHandler}\n${liveMessage}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn,executeLiveTool,handleLiveToolCall,handleLiveMessage};`,context);
 
 const textMessage=context.api.makeTextTurn('Welcome to DRUKMA');
 assert.deepEqual(JSON.parse(JSON.stringify(textMessage)),{clientContent:{turns:[{role:'user',parts:[{text:'Welcome to DRUKMA'}]}],turnComplete:true}});
@@ -121,6 +122,9 @@ assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnost
 assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('not_allowed',{}))),{error:'This function is not available.'});
 context.api.handleLiveToolCall({functionCalls:[{id:'call_test_1',name:'diagnostic_echo',args:{nonce:'DRUKMA_TEST_01'}}]});
 assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{functionResponses:[{id:'call_test_1',name:'diagnostic_echo',response:{status:'ok',echo:'DRUKMA_TEST_01'}}]}});
+context.api.handleLiveMessage({toolCall:{functionCalls:[{id:'call_test_2',name:'diagnostic_echo',args:{nonce:'ROUND_TRIP_OK'}}]}});
+assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{functionResponses:[{id:'call_test_2',name:'diagnostic_echo',response:{status:'ok',echo:'ROUND_TRIP_OK'}}]}});
+
 
 
 console.log('PASS: duplicate connection attempts share one WebSocket');
