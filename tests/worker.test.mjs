@@ -162,7 +162,20 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.match(personality, /friendly, respectful, approachable, conversational, playful/);
   assert.match(personality, /not biometric voice recognition or secure authentication/);
   assert.doesNotMatch(personality, /trusted speaker-verification system/);
-  assert.equal(setupFrame.setup.tools, undefined);
+  assert.deepEqual(setupFrame.setup.tools, [{
+    functionDeclarations: [{
+      name: "diagnostic_echo",
+      description: "For a DRUKMA function-calling diagnostic only. Call this when the user explicitly asks to run the function-calling test. Echo the supplied nonce exactly; do not invent or modify it.",
+      behavior: "BLOCKING",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          nonce: { type: "STRING", description: "The exact short test token supplied by the user." },
+        },
+        required: ["nonce"],
+      },
+    }],
+  }], "Worker injects only its trusted diagnostic function declaration");
   assert.deepEqual(setupFrame.setup.sessionResumption, { handle: "resume-handle-1" });
   assert.equal(setupFrame.setup.contextWindowCompression.triggerTokens, 100000);
 
