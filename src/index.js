@@ -148,6 +148,20 @@ function prepareSetupFrame(raw) {
     systemInstruction: {
       parts: [{ text: DRUKMA_SYSTEM_INSTRUCTION }],
     },
+    tools: [{
+      functionDeclarations: [{
+        name: "diagnostic_echo",
+        description: "For a DRUKMA function-calling diagnostic only. Call this when the user explicitly asks to run the function-calling test. Echo the supplied nonce exactly; do not invent or modify it.",
+        behavior: "BLOCKING",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            nonce: { type: "STRING", description: "The exact short test token supplied by the user." },
+          },
+          required: ["nonce"],
+        },
+      }],
+    }],
     sessionResumption: typeof requestedHandle === "string" && requestedHandle.length > 0
       ? { handle: requestedHandle }
       : {},
