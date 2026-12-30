@@ -18,7 +18,8 @@ function extract(start, end) {
 const decode = extract('function decodeWebSocketJson(', 'function openLiveSocket(');
 const textTurn = extract('function makeTextTurn(', 'async function startWelcomeVoice(');
 const open = extract('function openLiveSocket(', 'async function ensureLiveSession(');
-const unexpected = extract('function handleUnexpectedClose(', 'function handleLiveMessage(');
+const unexpected = extract('function handleUnexpectedClose(', 'function executeLiveTool(');
+const toolHandler = extract('function executeLiveTool(', 'function handleLiveMessage(');
 const pcm = extract('function sendPcmFrame(', 'function appendFallbackPcm(');
 
 const sockets = [];
@@ -48,7 +49,7 @@ const context={
   sendLive(v){sentFrames.push(v);}, pcmToBase64(){return 'AA=='},
 };
 vm.createContext(context);
-vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn};`,context);
+vm.runInContext(`${decode}\n${textTurn}\n${open}\n${unexpected}\n${toolHandler}\n${pcm}\nglobalThis.api={openLiveSocket,handleUnexpectedClose,sendPcmFrame,makeTextTurn,executeLiveTool,handleLiveToolCall};`,context);
 
 const textMessage=context.api.makeTextTurn('Welcome to DRUKMA');
 assert.deepEqual(JSON.parse(JSON.stringify(textMessage)),{clientContent:{turns:[{role:'user',parts:[{text:'Welcome to DRUKMA'}]}],turnComplete:true}});
@@ -115,6 +116,12 @@ context.api.sendPcmFrame(new ArrayBuffer(4));
 assert.equal(sentFrames.length,1);
 assert.equal(sentFrames[0].realtimeInput.audio.mimeType,'audio/pcm;rate=16000');
 assert.equal(sentFrames[0].realtimeInput.audio.data,'AA==');
+assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnostic_echo',{nonce:'DRUKMA_TEST_01'}))),{status:'ok',echo:'DRUKMA_TEST_01'});
+assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('diagnostic_echo',{nonce:42}))),{error:'Invalid diagnostic arguments.'});
+assert.deepEqual(JSON.parse(JSON.stringify(context.api.executeLiveTool('not_allowed',{}))),{error:'This function is not available.'});
+context.api.handleLiveToolCall({functionCalls:[{id:'call_test_1',name:'diagnostic_echo',args:{nonce:'DRUKMA_TEST_01'}}]});
+assert.deepEqual(JSON.parse(JSON.stringify(sentFrames.at(-1))),{toolResponse:{functionResponses:[{id:'call_test_1',name:'diagnostic_echo',response:{status:'ok',echo:'DRUKMA_TEST_01'}}]}});
+
 
 console.log('PASS: duplicate connection attempts share one WebSocket');
 console.log('PASS: setup frame matches Worker protocol');
