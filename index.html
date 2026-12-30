@@ -1515,21 +1515,61 @@ async function performSessionRefresh(reason="scheduled"){if(refreshInProgress||!
 function handleUnexpectedClose(event){if(intentionalSocketClose)return;console.warn("Live socket closed:",event.code,event.reason);if(refreshInProgress)return;if(isRecording){resetRecordingUI();setBusy(false);showError("The live connection dropped while you were speaking. Your message was not fully sent. Please try again.");return}if(turnInProgress){turnInProgress=false;resolveTurnWaiters(new Error("The voice connection closed before the reply finished."));clearPlayback();setBusy(false);showError("The connection dropped before Drukma finished replying. Please try again.");return}refreshRequested=true;performSessionRefresh("unexpected-close")}
 function executeLiveTool(name,args){
   if(name!=="diagnostic_echo")return {error:"This function is not available."};
-  if(!args||typeof args!=="object"||Array.isArray(args)||typeof args.nonce!=="string"||args.nonce.length<1||args.nonce.length>64)return {error:"Invalid diagnostic arguments."};
+  if(!args||typeof args!=="object"||Array.isArray(args)||Object.keys(args).length!==1||
+     typeof args.nonce!=="string"||args.nonce.trim().length===0||Array.from(args.nonce).length>64){
+    return {error:"Invalid diagnostic arguments."};
+  }
   return {status:"ok",echo:args.nonce};
 }
+function abortLiveToolExchange(reason){
+  console.error("Gemini function-call exchange failed:",reason);
+  const failedSocket=liveSocket;
+  liveSocket=null;
+  liveReady=false;
+  turnInProgress=false;
+  if(failedSocket){try{failedSocket.close(1011,"Function-call exchange failed.")}catch(_){}}
+  resolveTurnWaiters(new Error("The function-call exchange failed."));
+  clearPlayback();
+  setBusy(false);
+  showError("DRUKMA couldn't complete the function-call exchange. Please reconnect and try again.");
+}
+function handleLiveToolCallCancellation(cancellation){
+  if(!cancellation||!Array.isArray(cancellation.ids)||
+     cancellation.ids.some(id=>typeof id!=="string"||id.length===0)){
+    console.warn("Ignoring a malformed Gemini tool-call cancellation message.");
+    return false;
+  }
+  if(cancellation.ids.length){
+    console.warn("Gemini cancelled pending tool calls. The diagnostic function has no asynchronous work to cancel.",{count:cancellation.ids.length});
+  }
+  return true;
+}
 function handleLiveToolCall(toolCall){
-  if(!toolCall||!Array.isArray(toolCall.functionCalls))return;
+  if(!toolCall||!Array.isArray(toolCall.functionCalls)||toolCall.functionCalls.length===0){
+    abortLiveToolExchange("Malformed or empty tool-call payload.");
+    return;
+  }
   const functionResponses=[];
+  const seenIds=new Set();
   for(const call of toolCall.functionCalls){
-    if(!call||typeof call.id!=="string"||!call.id||typeof call.name!=="string")continue;
+    if(!call||typeof call.id!=="string"||call.id.trim().length===0||
+       typeof call.name!=="string"||call.name.trim().length===0||seenIds.has(call.id)){
+      abortLiveToolExchange("A function call had a missing or duplicate ID/name.");
+      return;
+    }
+    seenIds.add(call.id);
     let response;
-    try{response=executeLiveTool(call.name,call.args)}catch(error){response={error:"Function execution failed."}}
+    try{response=executeLiveTool(call.name,call.args)}
+    catch(_){response={error:"Function execution failed."}}
     functionResponses.push({id:call.id,name:call.name,response});
   }
-  if(functionResponses.length)sendLive({toolResponse:{functionResponses}});
+  try{
+    sendLive({toolResponse:{functionResponses}});
+  }catch(_){
+    abortLiveToolExchange("The WebSocket could not accept the function response.");
+  }
 }
-function handleLiveMessage(message){if(message.error){console.error("Gemini Live API returned an error:",{code:message.error.code,status:message.error.status});const hadActiveTurn=turnInProgress;turnInProgress=false;resolveTurnWaiters(new Error("The AI service returned an error."));const failedSocket=liveSocket;liveSocket=null;liveReady=false;if(failedSocket){try{failedSocket.close(1000,"AI service error.")}catch(_){}}clearPlayback();if(!hadActiveTurn)showError("The AI service could not complete that request. Please try again.");return}if(message.drukmaControl?.type==="session_warning"){requestSessionRefresh("worker-warning");return}if(message.goAway){requestSessionRefresh("gemini-go-away");return}if(message.sessionResumptionUpdate){const update=message.sessionResumptionUpdate;if(update.resumable&&update.newHandle){liveSessionHandle=update.newHandle;if(refreshRequested&&!turnInProgress&&playbackSources.size===0)performSessionRefresh("checkpoint-ready")}return}if(message.toolCall)handleLiveToolCall(message.toolCall);const content=message.serverContent;if(!content)return;if(content.interrupted){clearPlayback();setOrbState(null)}if(Array.isArray(content.modelTurn?.parts)){for(const part of content.modelTurn.parts){const inline=part.inlineData||part.inline_data;if(inline?.data)playPcmChunk(inline.data)}}if(content.turnComplete){turnInProgress=false;maybeFinishTurn()}}
+function handleLiveMessage(message){if(message.error){console.error("Gemini Live API returned an error:",{code:message.error.code,status:message.error.status});const hadActiveTurn=turnInProgress;turnInProgress=false;resolveTurnWaiters(new Error("The AI service returned an error."));const failedSocket=liveSocket;liveSocket=null;liveReady=false;if(failedSocket){try{failedSocket.close(1000,"AI service error.")}catch(_){}}clearPlayback();if(!hadActiveTurn)showError("The AI service could not complete that request. Please try again.");return}if(message.drukmaControl?.type==="session_warning"){requestSessionRefresh("worker-warning");return}if(message.goAway){requestSessionRefresh("gemini-go-away");return}if(message.sessionResumptionUpdate){const update=message.sessionResumptionUpdate;if(update.resumable&&update.newHandle){liveSessionHandle=update.newHandle;if(refreshRequested&&!turnInProgress&&playbackSources.size===0)performSessionRefresh("checkpoint-ready")}return}if(message.toolCall)handleLiveToolCall(message.toolCall);if(message.toolCallCancellation)handleLiveToolCallCancellation(message.toolCallCancellation);const content=message.serverContent;if(!content)return;if(content.interrupted){clearPlayback();setOrbState(null)}if(Array.isArray(content.modelTurn?.parts)){for(const part of content.modelTurn.parts){const inline=part.inlineData||part.inline_data;if(inline?.data)playPcmChunk(inline.data)}}if(content.turnComplete){turnInProgress=false;maybeFinishTurn()}}
 function base64ToBytes(value){const binary=atob(value);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes}
 function playPcmChunk(base64){try{const bytes=base64ToBytes(base64);const samples=new Int16Array(bytes.buffer,bytes.byteOffset,Math.floor(bytes.byteLength/2));if(!samples.length)return;const ctx=voiceAudioContext;if(!ctx)return;const buffer=ctx.createBuffer(1,samples.length,24000);const channel=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)channel[i]=samples[i]/32768;const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);const startAt=Math.max(ctx.currentTime+.025,nextPlaybackTime);nextPlaybackTime=startAt+buffer.duration;playbackSources.add(source);source.onended=()=>{playbackSources.delete(source);try{source.disconnect()}catch(_){}maybeFinishTurn()};setOrbState("speaking");setStatus("Drukma is speaking…","I’m listening again when my voice finishes.");hideSpeakHint();source.start(startAt)}catch(error){console.error("Audio playback error:",error);showError("I received a voice response but couldn't play it on this device.")}}
 function clearPlayback(){for(const source of playbackSources){try{source.stop()}catch(_){}try{source.disconnect()}catch(_){}}playbackSources.clear();nextPlaybackTime=voiceAudioContext?voiceAudioContext.currentTime:0;maybeFinishTurn()}
