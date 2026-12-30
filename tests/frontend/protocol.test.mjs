@@ -46,6 +46,7 @@ const context={
   isRecording,turnInProgress,refreshInProgress,
   handleLiveMessage(){},
   resetRecordingUI(){resetCount++;}, setBusy(v){busyValues.push(v);}, showError(v){errors.push(v);},
+  resolveTurnWaiters(){}, clearPlayback(){},
   stopRecording(){stopCount++;},
   sendLive(v){if(shouldFailToolResponse)throw new Error('socket closed');sentFrames.push(v);}, pcmToBase64(){return 'AA=='},
 };
