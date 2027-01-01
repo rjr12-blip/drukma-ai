@@ -1,7 +1,7 @@
 const GEMINI_LIVE_ENDPOINT =
   "https://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
-const LIVE_MODEL = "gemini-4-live";
+const LIVE_MODEL = "gemini-3.8-live";
 
 const DRUKMA_SYSTEM_INSTRUCTION = `
 IDENTITY AND CORE CHARACTER
