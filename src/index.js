@@ -155,7 +155,7 @@ function prepareSetupFrame(raw) {
       functionDeclarations: [{
         name: "diagnostic_echo",
         description: "Read-only diagnostic echo. This function does not write, edit, create, modify, or delete anything and requires no write tools or permissions. When explicitly asked to run the function-calling test, return the supplied nonce exactly without changing it.",
-        behavior: "NON_BLOCKING",
+        behavior: "BLOCKING",
         parameters: {
           type: "OBJECT",
           properties: {
