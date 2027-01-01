@@ -7,7 +7,7 @@
   "keep_vars": true,
   "previews": {
     "vars": {
-      "ALLOWED_ORIGINS": "http://localhost:8080"
+      "ALLOWED_ORIGINS": "http://localhost:8080,https://raw.githack.com"
     }
   }
 }
