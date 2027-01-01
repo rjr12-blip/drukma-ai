@@ -169,7 +169,7 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
     functionDeclarations: [{
       name: "diagnostic_echo",
       description: "Read-only diagnostic echo. This function does not write, edit, create, modify, or delete anything and requires no write tools or permissions. When explicitly asked to run the function-calling test, return the supplied nonce exactly without changing it.",
-      behavior: "BLOCKING",
+      behavior: "NON_BLOCKING",
       parameters: {
         type: "OBJECT",
         properties: {
