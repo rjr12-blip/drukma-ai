@@ -213,6 +213,31 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.ok(server.sent[2] instanceof ArrayBuffer, "Blob is converted to an ArrayBuffer before forwarding");
   assert.equal(new TextDecoder().decode(server.sent[2]), modelResponse);
 
+  const toolCallFrame = JSON.stringify({
+    toolCall: {
+      functionCalls: [{
+        id: "call-diagnostic-1",
+        name: "diagnostic_echo",
+        args: { nonce: "smoke-123" },
+      }],
+    },
+  });
+  upstream.emit("message", { data: toolCallFrame });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(server.sent[3], toolCallFrame, "Gemini toolCall reaches the frontend unchanged");
+
+  const toolResponseFrame = JSON.stringify({
+    toolResponse: {
+      functionResponses: [{
+        id: "call-diagnostic-1",
+        name: "diagnostic_echo",
+        response: { status: "ok", echo: "smoke-123" },
+      }],
+    },
+  });
+  server.emit("message", { data: toolResponseFrame });
+  assert.equal(upstream.sent[3], toolResponseFrame, "Frontend toolResponse reaches Gemini unchanged");
+
   server.close(1000, "test complete");
 });
 
