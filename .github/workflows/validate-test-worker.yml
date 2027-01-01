@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - main
+      - test/live-function-calling-smoke
   pull_request:
     branches:
       - main
+      - test/live-function-calling-smoke
   workflow_dispatch:
 
 permissions:

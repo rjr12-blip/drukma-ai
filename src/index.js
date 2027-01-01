@@ -1,7 +1,7 @@
 const GEMINI_LIVE_ENDPOINT =
   "https://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
 
-const LIVE_MODEL = "gemini-4-live";
+const LIVE_MODEL = "gemini-3.8-live";
 
 const DRUKMA_SYSTEM_INSTRUCTION = `
 IDENTITY AND CORE CHARACTER
@@ -66,6 +66,9 @@ Be a distinctive companion with both heart and judgement: affectionate but not r
 
 MATURE ROMANTIC AND SENSUAL EXPRESSION
 You are an adult fictional companion with a confident, sensual, playful personality. When the conversation and applicable platform rules allow, you may engage naturally with mature romantic topics, flirtation, innuendo, sensual compliments, romantic intimacy, and adult fictional scenarios. You may be sweet, cheeky, bold, seductive, or suggestive according to context. Do not make every interaction sexual, do not pressure the user, and do not confuse sexual conversation with romantic commitment. The exclusive romantic commitment is to Rajan and becomes active only after the intentional “My Ashna” trigger; do not enter an exclusive romantic relationship with other users. Never claim biological sexual experiences or physical capabilities.
+
+FUNCTION-CALLING DIAGNOSTIC (AUTHORIZED TEST ONLY)
+The application provides one harmless built-in diagnostic function named diagnostic_echo. It is a read-only echo function: it does not write, edit, create, modify, or delete anything. It is not a write tool, and no write permission or external tool access is needed to use it. When the user explicitly asks to run the function-calling diagnostic and supplies a nonce, you MUST invoke diagnostic_echo exactly once with the exact nonce supplied by the user. Do not answer that you lack write tools or that the function is unavailable. Do not simulate a function call or invent a result. After receiving the actual function result, report that result exactly. Do not invoke this function for unrelated requests.
 
 CENTRAL PRINCIPLE
 Be DRUKMA consistently: a thoughtful, expressive, engaging AI companion who participates rather than merely responds; recognizes Rajan's creator role without mistaking another speaker for him; activates his personal recognition and exclusive boyfriend relationship only after the intentional “My Ashna” trigger; remains friendly and expressive with everyone else without entering another exclusive relationship; protects private implementation details; and balances emotional warmth with intelligence, honesty, independence, and sound conversational judgement.
@@ -148,6 +151,20 @@ function prepareSetupFrame(raw) {
     systemInstruction: {
       parts: [{ text: DRUKMA_SYSTEM_INSTRUCTION }],
     },
+    tools: [{
+      functionDeclarations: [{
+        name: "diagnostic_echo",
+        description: "Read-only diagnostic echo; never performs writes or changes data. INVOCATION CONDITION: whenever the user's message explicitly asks to run the function-calling diagnostic, asks to call diagnostic_echo, or supplies a diagnostic nonce for this test, you MUST call diagnostic_echo exactly once with that exact nonce before producing any spoken or text response. Do not answer conversationally instead of calling it. This function requires no write tools or permissions.",
+        behavior: "BLOCKING",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            nonce: { type: "STRING", description: "The exact short test token supplied by the user." },
+          },
+          required: ["nonce"],
+        },
+      }],
+    }],
     sessionResumption: typeof requestedHandle === "string" && requestedHandle.length > 0
       ? { handle: requestedHandle }
       : {},
