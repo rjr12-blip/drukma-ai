@@ -154,7 +154,7 @@ function prepareSetupFrame(raw) {
     tools: [{
       functionDeclarations: [{
         name: "diagnostic_echo",
-        description: "Read-only diagnostic echo. This function does not write, edit, create, modify, or delete anything and requires no write tools or permissions. When explicitly asked to run the function-calling test, return the supplied nonce exactly without changing it.",
+        description: "Read-only diagnostic echo; never performs writes or changes data. INVOCATION CONDITION: whenever the user's message explicitly asks to run the function-calling diagnostic, asks to call diagnostic_echo, or supplies a diagnostic nonce for this test, you MUST call diagnostic_echo exactly once with that exact nonce before producing any spoken or text response. Do not answer conversationally instead of calling it. This function requires no write tools or permissions.",
         behavior: "BLOCKING",
         parameters: {
           type: "OBJECT",
