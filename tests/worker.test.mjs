@@ -152,7 +152,7 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   server.emit("message", { data: JSON.stringify(maliciousSetup) });
   assert.equal(upstream.sent.length, 1);
   const setupFrame = JSON.parse(upstream.sent[0]);
-  assert.equal(setupFrame.setup.model, "models/gemini-4-live");
+  assert.equal(setupFrame.setup.model, "models/gemini-3.8-live");
   assert.deepEqual(setupFrame.setup.generationConfig.responseModalities, ["AUDIO"]);
   const personality = setupFrame.setup.systemInstruction.parts[0].text;
   assert.match(personality, /You are DRUKMA/);
