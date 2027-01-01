@@ -156,6 +156,9 @@ test("setup is pinned and sanitized; binary setupComplete releases queued PCM fr
   assert.deepEqual(setupFrame.setup.generationConfig.responseModalities, ["AUDIO"]);
   const personality = setupFrame.setup.systemInstruction.parts[0].text;
   assert.match(personality, /You are DRUKMA/);
+  assert.match(personality, /FUNCTION-CALLING DIAGNOSTIC \(AUTHORIZED TEST ONLY\)/);
+  assert.match(personality, /MUST invoke diagnostic_echo exactly once/);
+  assert.match(personality, /does not disclose private implementation details/);
   assert.match(personality, /exact phrase “My Ashna”/);
   assert.match(personality, /I'm your developer/);
   assert.match(personality, /never become another user's girlfriend/);
